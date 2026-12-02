@@ -47,6 +47,10 @@ try {
   // 저장값이 깨졌거나 localStorage 를 못 쓰는 환경이면 빈 상태로 시작
 }
 
+// 펼쳐 둔 '관련 조문' 아코디언의 서류 id 목록
+// 완료 체크 등으로 목록을 다시 그려도 펼친 상태를 유지하기 위해 기억해 둡니다.
+const openLaws = new Set();
+
 // id 로 요소 찾기 단축 함수
 const el = id => document.getElementById(id);
 
@@ -118,30 +122,62 @@ function renderControls() {
   el('amount').value = String(state.amount);
 }
 
-// 서류 카드 1장의 HTML
+// 서류 목록의 한 줄 HTML
+//   [완료 체크] [배지 + 서류명 / 설명 / 담당·시점·근거] [법령 링크]
 function docCardHtml(d) {
   const review = isReview(d);
   return `
     <article class="doc">
-      <div class="doc-top">
-        <div>
+      <label class="done" title="완료 표시">
+        <input type="checkbox" data-done="${d.id}" ${completed[d.id] ? 'checked' : ''} aria-label="${d.name} 완료">
+      </label>
+      <div class="doc-body">
+        <div class="doc-title">
           <span class="pill ${review ? 'review' : ''}">${review ? '조건 확인' : '우선 확인'}</span>
           <h3>${d.name}</h3>
         </div>
-        <label class="done">
-          <input type="checkbox" data-done="${d.id}" ${completed[d.id] ? 'checked' : ''}>완료
-        </label>
+        <p>${d.desc}</p>
+        <div class="doc-meta">
+          <span>담당: ${d.owner}</span>
+          <span>시점: ${d.when}</span>
+          <span>근거: ${d.law}</span>
+        </div>
+        ${lawDetailHtml(d)}
       </div>
-      <p>${d.desc}</p>
-      <div class="doc-meta">
-        <span>담당: ${d.owner}</span>
-        <span>시점: ${d.when}</span>
-      </div>
-      <div class="law">
-        <span style="font-size:13px;color:#60798b">근거: ${d.law}</span>
-        <a href="${d.url}" target="_blank" rel="noopener noreferrer">법령 원문 보기 ↗</a>
-      </div>
+      <a class="doc-link" href="${d.url}" target="_blank" rel="noopener noreferrer">법령 원문 ↗</a>
     </article>`;
+}
+
+// 서류 아래 '관련 조문' 펼침(아코디언) HTML
+function lawDetailHtml(d) {
+  const articles = d.articles || [];
+  const isOpen = openLaws.has(d.id) ? 'open' : '';
+
+  if (!articles.length) {
+    return `
+      <details class="law-detail" data-law="${d.id}" ${isOpen}>
+        <summary>관련 조문 보기</summary>
+        <div class="law-body">
+          <p class="law-empty">이 서류는 특정 법령 조문이 아니라 공사계약 조건과 발주기관 지침에 따라 정해집니다. 계약문서(특수조건·시방서)를 확인하세요.</p>
+        </div>
+      </details>`;
+  }
+
+  const body = articles.map(a => `
+    <section class="law-article">
+      <h4>${a.title}</h4>
+      ${a.text.map(t => `<p class="${/^[①-⑳]/.test(t) ? 'hang' : 'ho'}">${t}</p>`).join('')}
+      <small>시행 ${a.effective}</small>
+    </section>`).join('');
+
+  return `
+    <details class="law-detail" data-law="${d.id}" ${isOpen}>
+      <summary>관련 조문 보기 <em>${articles.length}개 조문</em></summary>
+      <div class="law-body">
+        ${body}
+        <a class="law-source" href="${d.url}" target="_blank" rel="noopener noreferrer">국가법령정보센터에서 전체 원문 보기 ↗</a>
+      </div>
+    </details>`;
 }
 
 // 전체 화면 갱신 — 상태가 바뀔 때마다 호출
@@ -234,6 +270,15 @@ el('results').addEventListener('change', e => {
   }
   render();
 });
+
+// '관련 조문' 아코디언 열고 닫기 → 상태 기억
+// (toggle 이벤트는 버블링되지 않아서 capture 단계에서 받음)
+el('results').addEventListener('toggle', e => {
+  const detail = e.target;
+  if (!detail.matches || !detail.matches('[data-law]')) return;
+  if (detail.open) openLaws.add(detail.dataset.law);
+  else openLaws.delete(detail.dataset.law);
+}, true);
 
 // 선택 초기화 (완료 체크는 유지됨)
 el('reset').addEventListener('click', () => {
