@@ -48,13 +48,10 @@
       <div class="checks" id="conditions"></div>
     </div>
 
-    <div class="field" id="capacityField" hidden>
-      <label class="field-label" for="capacity">06. 설비 용량 <span class="counter">0 ~ 10,000 kW</span></label>
-      <div class="input-wrap">
-        <input id="capacity" type="number" inputmode="numeric" min="0" max="10000" step="1" placeholder="예: 500">
-        <span class="unit">kW</span>
-      </div>
-      <p class="hint">수배전반·발전기 등 설치·변경 설비의 용량을 입력하세요.</p>
+    <div class="field">
+      <div class="field-label">06. 감리 여부 <span class="counter" id="supervisionState">미선택</span></div>
+      <div class="options supervision" id="supervision"></div>
+      <p class="hint" id="supervisionHint"></p>
     </div>
 
     <p class="fine">※ 복수 선택 가능. 판정은 입력값 기준의 1차 안내이며, 정확한 법령상 공사 범위는 별도 확인이 필요합니다.</p>
@@ -81,7 +78,7 @@
     <p class="fine">※ 이 서비스에 등록된 서류와 관련 조문 안에서만 찾습니다. 공사 조건 입력값과 관계없이 전체 서류에서 검색합니다.</p>
     <button class="reset" id="clearSearch">검색어 지우기</button>
   </div>
-</aside><section><div class="result-head"><p class="overline">맞춤형 서류 체크리스트</p><h2 id="resultTitle">공사 준비서류를 확인하세요</h2><p id="resultSub">선택한 조건을 바탕으로 관련 서류를 분류했습니다.</p><div class="stats"><div class="stat"><strong id="total">0</strong><span id="totalLabel">검토할 서류</span></div><div class="stat"><strong id="must">0</strong><span>우선 확인 대상</span></div><div class="stat"><strong id="complete">0</strong><span id="completeLabel">완료 표시</span></div></div></div><div class="notice"><strong>꼭 확인하세요.</strong> 이 서비스는 법령 기반의 1차 검토용 안내입니다. ‘우선 확인’은 모든 현장에서의 법적 의무 확정을 뜻하지 않습니다. 발주형태·공사기간·시설물 규모·인허가·관할 지자체 규정에 따라 실제 의무와 서식이 달라질 수 있으며, 제출 전에 최신 법령과 발주처·감독기관 요구사항을 확인해야 합니다.</div><div class="view-switch" id="viewSwitch"><button type="button" data-view="stage">시기별로 보기</button><button type="button" data-view="cycle">주기별로 보기</button></div><div class="toolbar"><div class="tabs" id="tabs"></div><div class="actions"><button class="action" id="csv">CSV 내보내기</button><button class="action" onclick="window.print()">인쇄 / PDF</button></div></div><div id="results"></div><div class="footer">법령 검토 기준일: 2026년 12월 31일 (국가법령정보센터 현행 법령, 행정규칙 일부는 12월 2일) · 링크: 국가법령정보센터 등 공식 법령 원문 · 실제 적용 여부는 반드시 현장별 검토 필요.<br>반복해서 챙기는 서류의 완료 표시는 날짜·주·월·분기·반기·연도가 바뀌면 새로 시작합니다. 완료 표시는 현재 브라우저에만 보관되며 다른 기기와 동기화되지 않습니다.</div></section></div></main>
+</aside><section><div class="result-head"><p class="overline">맞춤형 서류 체크리스트</p><h2 id="resultTitle">공사 준비서류를 확인하세요</h2><p id="resultSub">선택한 조건을 바탕으로 관련 서류를 분류했습니다.</p><div class="stats"><div class="stat"><strong id="total">0</strong><span>검토할 서류</span></div><div class="stat"><strong id="must">0</strong><span>우선 확인 대상</span></div><div class="stat"><strong id="complete">0</strong><span>완료 표시</span></div></div></div><div class="notice"><strong>꼭 확인하세요.</strong> 이 서비스는 법령 기반의 1차 검토용 안내입니다. ‘우선 확인’은 모든 현장에서의 법적 의무 확정을 뜻하지 않습니다. 발주형태·공사기간·시설물 규모·인허가·관할 지자체 규정에 따라 실제 의무와 서식이 달라질 수 있으며, 제출 전에 최신 법령과 발주처·감독기관 요구사항을 확인해야 합니다.</div><div class="menu-switch" id="menuSwitch"></div><div class="toolbar"><div class="tabs" id="tabs"></div><div class="actions"><button class="action" id="csv">CSV 내보내기</button><button class="action" onclick="window.print()">인쇄 / PDF</button></div></div><div id="results"></div><div class="footer">법령 검토 기준일: 2026년 12월 31일 (국가법령정보센터 현행 법령, 행정규칙 일부는 12월 2일) · 링크: 국가법령정보센터 등 공식 법령 원문 · 실제 적용 여부는 반드시 현장별 검토 필요.<br>반복해서 챙기는 서류의 완료 표시는 날짜·주·월·분기·반기·연도가 바뀌면 새로 시작합니다. 완료 표시는 현재 브라우저에만 보관되며 다른 기기와 동기화되지 않습니다.</div></section></div></main>
 <script src="./data.js"></script>
 <script src="./search.js"></script>
 <script>
@@ -89,8 +86,8 @@
 // 화면 동작 코드
 //   데이터(서류 목록, 선택지, 법령 링크)는 data.js 에 있습니다.
 //   data.js 에서 가져오는 것:
-//     TYPES, WORK_OPTIONS, CAPACITY_RANGE, DEFAULTS,
-//     STAGES, CYCLES, OBLIGATIONS, LAW_URL, DOCUMENTS
+//     TYPES, WORK_OPTIONS, DEFAULTS,
+//     STAGES, MENUS, CYCLES, OBLIGATIONS, LAW_URL, DOCUMENTS
 //   search.js 에서 가져오는 것: Search.run(검색어)
 // ============================================================
 
@@ -117,9 +114,9 @@ function defaultState() {
     endDate: '',          // 준공일 'YYYY-MM-DD'
     processes: [],        // 선택한 주요 공정 id
     conditions: [],       // 선택한 현장 조건 id
-    capacity: null,       // 설비 용량(kW). 미입력이면 null
-    stage: 'all',         // 선택된 단계 탭 (시기별 보기)
-    cycle: 'all',         // 선택된 주기 탭 (주기별 보기)
+    supervision: null,    // 감리 여부 'yes'(대상) | 'no'(비대상). 미선택이면 null
+    menu: 'keep',         // 선택된 메뉴 'submit'(발주처 관리) | 'keep'(시공사 보관)
+    stage: 'all',         // 선택된 단계 탭
   };
 }
 let state = defaultState();
@@ -127,10 +124,6 @@ let state = defaultState();
 // 찾기 방식: 'filter' = 조건으로 찾기, 'search' = 법령·키워드로 찾기
 let mode = 'filter';
 let query = '';
-
-// 보기 방식: 'stage' = 시기별, 'cycle' = 주기별 (검색 결과는 항상 시기 탭 사용)
-let view = 'stage';
-const cycleView = () => mode === 'filter' && view === 'cycle';
 
 // 검색 예시 (클릭하면 검색창에 입력됨)
 const SEARCH_EXAMPLES = ['산안법 36조', '시행령 59조', '기준규칙 42', '밀폐', 'TBM', '하청 위험성평가', '착공 전날', '위험성펑가', 'ㅇㅎㅇㅎ'];
@@ -149,8 +142,9 @@ const openLaws = new Set();
 
 const el = id => document.getElementById(id);
 const stageLabel = id => STAGES.find(s => s.id === id).label;
+const menuOf = d => d.menu || 'keep';                                 // 서류가 들어갈 메뉴
+const menuLabel = id => MENUS.find(m => m.id === id).label;
 const cyclesOf = d => CYCLES.filter(c => d.cycles[c.id]);              // 서류의 주기 (CYCLES 순서)
-const cycleTask = (d, c) => d.cycles[c.id] === true ? d.frequency : d.cycles[c.id]; // 그 주기에 할 일
 
 // 오늘이 속한 기간의 이름. 기간이 바뀌면 값이 달라져 완료 체크가 새로 시작됩니다.
 function periodKey(period, now = new Date()) {
@@ -166,11 +160,12 @@ function periodKey(period, now = new Date()) {
     default:        return String(y);
   }
 }
+const SUPERVISION = { yes: '감리 대상', no: '감리 비대상' };
 const PERIOD_NAMES = { day: '오늘', week: '이번 주', month: '이번 달', quarter: '이번 분기', half: '이번 반기', year: '올해' };
 
 // 완료 체크 저장 이름 — 반복 주기 서류는 '서류id|주기|기간', 수시·1회 서류는 '서류id'
-//   시기별·주기별 보기가 같은 이름을 쓰므로 한쪽에서 체크하면 다른 쪽에도 표시됩니다.
-function doneKey(d, c = cyclesOf(d)[0]) {
+function doneKey(d) {
+  const c = cyclesOf(d)[0];
   return c.period ? `${d.id}|${c.id}|${periodKey(c.period)}` : d.id;
 }
 
@@ -251,9 +246,7 @@ function matchesRule(rule) {
     if (rule.amountMax !== undefined && eok >= rule.amountMax) return false;
   }
 
-  if (rule.capacityMin !== undefined) {
-    if (state.capacity == null || state.capacity < rule.capacityMin) return false;
-  }
+  if (rule.supervision && rule.supervision !== state.supervision) return false;
 
   if (rule.durationUnderMonths !== undefined) {
     const dur = durationInfo();
@@ -277,6 +270,27 @@ function applicable(doc) {
 
 const isReview = doc => !doc.priority;
 const included = () => DOCUMENTS.filter(applicable);
+
+// 감리 여부를 고르면 서류의 제출처·작성 주체 등을 그에 맞는 값(bySupervision)으로 바꿔 줌
+function withSupervision(d) {
+  const by = d.bySupervision;
+  if (!by || !state.supervision || (by.types && !by.types.includes(state.type))) return d;
+  return { ...d, ...by[state.supervision] };
+}
+
+// 감리 여부 안내 문구
+function supervisionHint() {
+  const electric = state.type === '전기';
+  if (!state.supervision) return '선택하면 감리 대상·비대상에 맞는 서류만 표시합니다. 모르면 비워 두세요.';
+  if (state.supervision === 'yes') {
+    return electric
+      ? '감리원 배치 신고와 감리보고서를 포함합니다.'
+      : '건설사업관리(감리) 보고서를 포함하고, 제출처를 감리자 기준으로 표시합니다.';
+  }
+  if (electric) return '감리 서류를 빼고 비대상 확인자료를 추가합니다. 전력기술관리법 시행령 제20조 제2항에 해당하는지 확인하세요.';
+  return '감리 서류를 빼고, 제출처를 발주자·공사감독자 기준으로 표시합니다.' +
+    (amountEok() >= 200 ? ' 발주청이 시행하는 총공사비 200억원 이상 공사는 감리(감독 권한대행) 대상일 수 있으니 확인하세요.' : '');
+}
 
 // 공정을 고르지 않았을 때와 비교해 추가·제외된 서류
 function processEffect() {
@@ -310,7 +324,9 @@ function renderPanel() {
   el('processes').innerHTML = checkHtml(opts.processes, state.processes);
   el('conditions').innerHTML = checkHtml(opts.conditions, state.conditions);
 
-  el('capacityField').hidden = !opts.capacity;
+  el('supervision').innerHTML = Object.entries(SUPERVISION)
+    .map(([id, label]) => `<button type="button" class="opt ${state.supervision === id ? 'active' : ''}" data-supervision="${id}" aria-pressed="${state.supervision === id}">${label}</button>`)
+    .join('');
 }
 
 // 입력칸 값과 안내 문구를 state 에 맞게 갱신 (매번 호출)
@@ -336,8 +352,9 @@ function renderPanelHints() {
     hint.textContent = '기간을 입력하면 1개월 미만 공사 예외 등을 자동 판정합니다.';
   }
 
-  // 설비 용량
-  el('capacity').value = state.capacity == null ? '' : state.capacity;
+  // 감리 여부
+  el('supervisionState').textContent = SUPERVISION[state.supervision] || '미선택';
+  el('supervisionHint').textContent = supervisionHint();
 
   // 선택 개수
   el('processCount').textContent = `${state.processes.length}개 선택`;
@@ -389,19 +406,14 @@ function matchHtml(match) {
 // 서류 목록의 한 줄 HTML
 //   [완료 체크] [배지 + 서류명 + 근거 / (검색 근거) / 설명 / 주체·제출처·기한·주기 / 관련 조문] [법령 링크]
 //   match 가 있으면 검색 결과로 그림 (단계 표시 + 찾은 근거)
-//   cycle 이 있으면 주기별 보기로 그림 (단계 표시 + 그 주기에 할 일)
-function docCardHtml(d, match, cycle) {
+function docCardHtml(d, match) {
   const review = isReview(d);
-  const stageChip = (match || cycle) ? `<span class="pill stage-pill">${stageLabel(d.stage)}</span>` : '';
-  const capacityLine = (d.showCapacity && state.capacity != null)
-    ? `<div class="doc-meta"><span>입력 설비용량: ${withCommas(state.capacity)} kW</span></div>`
-    : '';
-  const key = doneKey(d, cycle);
-  const period = (cycle || cyclesOf(d)[0]).period;
+  const stageChip = match ? `<span class="pill stage-pill">${menuLabel(menuOf(d))}</span><span class="pill stage-pill">${stageLabel(d.stage)}</span>` : '';
+  const key = doneKey(d);
+  const period = cyclesOf(d)[0].period;
   const doneName = period ? `${PERIOD_NAMES[period]} 완료` : '완료';
-  // 시기별 보기·검색에서는 반복 주기를 배지로 표시
-  const cycleChips = cycle ? '' : cyclesOf(d).filter(c => c.period).map(c => `<span class="pill cycle-pill">${c.label}</span>`).join('');
-  const task = cycle ? `<p class="cycle-task"><b>${cycle.label}</b> ${cycleTask(d, cycle)}</p>` : '';
+  // 반복 주기를 배지로 표시
+  const cycleChips = cyclesOf(d).filter(c => c.period).map(c => `<span class="pill cycle-pill">${c.label}</span>`).join('');
   return `
     <article class="doc">
       <label class="done" title="${doneName} 표시">
@@ -416,7 +428,6 @@ function docCardHtml(d, match, cycle) {
           <h3>${d.name}</h3>
           <span class="doc-law">근거: ${d.law}</span>
         </div>
-        ${task}
         ${matchHtml(match)}
         <p>${d.desc}</p>
         <dl class="facts">
@@ -425,10 +436,9 @@ function docCardHtml(d, match, cycle) {
           <div><dt>제출·작성 기한</dt><dd>${d.deadline}</dd></div>
           <div><dt>실시 주기</dt><dd>${d.frequency}</dd></div>
         </dl>
-        ${capacityLine}
         ${lawDetailHtml(d)}
       </div>
-      <a class="doc-link" href="${d.url}" target="_blank" rel="noopener noreferrer">법령 원문 ↗</a>
+      ${d.url ? `<a class="doc-link" href="${d.url}" target="_blank" rel="noopener noreferrer">법령 원문 ↗</a>` : ''}
     </article>`;
 }
 
@@ -442,7 +452,7 @@ function lawDetailHtml(d) {
       <details class="law-detail" data-law="${d.id}" ${isOpen}>
         <summary>관련 조문 보기</summary>
         <div class="law-body">
-          <p class="law-empty">이 서류는 특정 법령 조문이 아니라 공사계약 조건과 발주기관 지침에 따라 정해집니다. 계약문서(특수조건·시방서)를 확인하세요.</p>
+          <p class="law-empty">${d.law === '확인 중' ? '근거를 확인하고 있습니다. 확인되면 관련 조문을 추가합니다.' : '이 서류는 특정 법령 조문이 아니라 공사계약 조건과 발주기관 지침에 따라 정해집니다. 계약문서(특수조건·시방서)를 확인하세요.'}</p>
         </div>
       </details>`;
   }
@@ -468,28 +478,23 @@ function lawDetailHtml(d) {
 //   조건 모드: 조건에 맞는 서류 / 검색 모드: 검색 결과 (점수순)
 function currentResults() {
   if (mode === 'search') return Search.run(query);
-  return { results: included().map(doc => ({ doc })), interpretation: '' };
+  return { results: included().map(doc => ({ doc: withSupervision(doc) })), interpretation: '' };
 }
 
-// 주기별 보기의 묶음 [{ cycle, docs }] — 주기가 여러 개인 서류는 각 묶음에 한 번씩 들어감
-function cycleGroups(docs) {
-  return CYCLES
-    .map(cycle => ({ cycle, docs: docs.filter(d => d.cycles[cycle.id]) }))
-    .filter(g => g.docs.length);
+// 화면에 보여줄 서류인지 — 조건 찾기는 고른 메뉴 + 단계, 검색은 단계만
+function isShown(d) {
+  if (mode === 'filter' && menuOf(d) !== state.menu) return false;
+  return state.stage === 'all' || d.stage === state.stage;
 }
 
-// 탭 버튼 — 시기별: STAGES / 주기별: 지금 서류에 있는 주기만
+// 메뉴 버튼(발주처 관리 / 시공사 보관)과 단계 탭
 function renderTabs(docs) {
-  const byCycle = cycleView();
-  const groups = byCycle ? cycleGroups(docs) : [];
-  const tabs = byCycle ? groups.map(g => g.cycle) : STAGES;
-  if (byCycle && state.cycle !== 'all' && !tabs.some(t => t.id === state.cycle)) state.cycle = 'all';
-  const current = byCycle ? state.cycle : state.stage;
-  el('viewSwitch').hidden = mode !== 'filter';
-  el('viewSwitch').querySelectorAll('[data-view]').forEach(b => b.classList.toggle('active', b.dataset.view === view));
-  el('tabs').classList.toggle('cycle-tabs', byCycle);
-  el('tabs').innerHTML = [{ id: 'all', label: '전체' }, ...tabs]
-    .map(t => `<button class="tab ${t.id === current ? 'active' : ''}" data-tab="${t.id}">${t.label}</button>`)
+  el('menuSwitch').hidden = mode !== 'filter';
+  el('menuSwitch').innerHTML = MENUS
+    .map(m => `<button type="button" class="${m.id === state.menu ? 'active' : ''}" data-menu="${m.id}" aria-pressed="${m.id === state.menu}">${m.label} <em>${docs.filter(d => menuOf(d) === m.id).length}</em></button>`)
+    .join('');
+  el('tabs').innerHTML = [{ id: 'all', label: '전체' }, ...STAGES]
+    .map(t => `<button class="tab ${t.id === state.stage ? 'active' : ''}" data-stage="${t.id}">${t.label}</button>`)
     .join('');
 }
 
@@ -505,15 +510,9 @@ function render() {
   const must = docs.filter(d => !isReview(d));
 
   renderTabs(docs);
-  const groups = cycleView() ? cycleGroups(docs) : [];
-  const items = cycleView()
-    ? groups.flatMap(g => g.docs.map(d => doneKey(d, g.cycle)))
-    : docs.map(d => doneKey(d));
-  el('total').textContent = items.length;
-  el('totalLabel').textContent = cycleView() ? '주기별 할 일' : '검토할 서류';
+  el('total').textContent = docs.length;
   el('must').textContent = must.length;
-  el('complete').textContent = items.filter(k => completed[k]).length;
-  el('completeLabel').textContent = cycleView() ? '이번 주기 완료' : '완료 표시';
+  el('complete').textContent = docs.filter(d => completed[doneKey(d)]).length;
 
   if (mode === 'search') {
     el('resultTitle').textContent = query ? `검색 결과 ${docs.length}건` : '법령·키워드로 서류 찾기';
@@ -528,6 +527,7 @@ function render() {
       `공사기간 ${dur ? withCommas(dur.days) + '일' : '미입력'}`,
       `공정 ${state.processes.length}개`,
       `현장 조건 ${state.conditions.length}개`,
+      SUPERVISION[state.supervision] || '감리 여부 미선택',
       `우선 확인 ${must.length}건`,
     ].join(' · ');
   }
@@ -535,7 +535,7 @@ function render() {
   let html = '';
   if (mode === 'search') {
     // 검색 결과는 단계별로 묶지 않고 관련도 순으로 한 목록에 표시
-    const shown = results.filter(r => state.stage === 'all' || r.doc.stage === state.stage);
+    const shown = results.filter(r => isShown(r.doc));
     if (shown.length) {
       const partialNote = shown.every(r => r.partial)
         ? '<p class="search-note">모든 검색어와 일치하는 서류가 없어 일부만 일치하는 서류를 보여줍니다.</p>'
@@ -546,22 +546,14 @@ function render() {
     } else {
       html = '<div class="empty">검색어를 입력하면 관련 서류가 여기에 표시됩니다.</div>';
     }
-  } else if (view === 'cycle') {
-    for (const { cycle, docs: items } of groups) {
-      if (state.cycle !== 'all' && state.cycle !== cycle.id) continue;
-      html += `<div class="stage"><i></i>${cycle.label}<small>${items.length}건 · ${cycle.hint}</small></div>`;
-      html += `<div class="docs">${items.map(d => docCardHtml(d, null, cycle)).join('')}</div>`;
-    }
-    html = html || '<div class="empty">조건에 맞는 서류가 없습니다.</div>';
   } else {
     for (const stage of STAGES) {
-      if (state.stage !== 'all' && state.stage !== stage.id) continue;
-      const items = docs.filter(d => d.stage === stage.id);
+      const items = docs.filter(d => d.stage === stage.id && isShown(d));
       if (!items.length) continue;
       html += `<div class="stage"><i></i>${stage.label}<small>${items.length}건</small></div>`;
       html += `<div class="docs">${items.map(d => docCardHtml(d)).join('')}</div>`;
     }
-    html = html || '<div class="empty">이 단계에 해당하는 서류가 없습니다.</div>';
+    html = html || `<div class="empty">${docs.some(d => menuOf(d) === state.menu) ? '이 단계에 해당하는 서류가 없습니다.' : `${menuLabel(state.menu)} 메뉴에 해당하는 서류가 없습니다.`}</div>`;
   }
   el('results').innerHTML = html;
 }
@@ -584,7 +576,6 @@ el('types').addEventListener('click', e => {
   const opts = optionsFor(state.type);
   state.processes = state.processes.filter(id => opts.processes.some(o => o.id === id));
   state.conditions = state.conditions.filter(id => opts.conditions.some(o => o.id === id));
-  if (!opts.capacity) state.capacity = null;
   renderPanel();
   render();
 });
@@ -619,34 +610,30 @@ el('suggestHint').addEventListener('click', e => {
   render();
 });
 
-// 설비 용량 — 0 ~ 10,000 kW 로 제한
-el('capacity').addEventListener('change', e => {
-  const raw = e.target.value.trim();
-  if (raw === '') {
-    state.capacity = null;
-  } else {
-    const n = Math.round(Number(raw));
-    state.capacity = Number.isFinite(n)
-      ? Math.min(CAPACITY_RANGE.max, Math.max(CAPACITY_RANGE.min, n))
-      : null;
-  }
-  render();
-});
-
-// 단계·주기 탭
-el('tabs').addEventListener('click', e => {
-  const button = e.target.closest('[data-tab]');
+// 감리 여부 — 같은 버튼을 다시 누르면 선택 해제
+el('supervision').addEventListener('click', e => {
+  const button = e.target.closest('[data-supervision]');
   if (!button) return;
-  if (cycleView()) state.cycle = button.dataset.tab;
-  else state.stage = button.dataset.tab;
+  const id = button.dataset.supervision;
+  state.supervision = state.supervision === id ? null : id;
+  renderPanel();
   render();
 });
 
-// 보기 방식 전환 (시기별 ↔ 주기별)
-el('viewSwitch').addEventListener('click', e => {
-  const button = e.target.closest('[data-view]');
-  if (!button || button.dataset.view === view) return;
-  view = button.dataset.view;
+// 메뉴 (발주처 관리 / 시공사 보관)
+el('menuSwitch').addEventListener('click', e => {
+  const button = e.target.closest('[data-menu]');
+  if (!button) return;
+  state.menu = button.dataset.menu;
+  state.stage = 'all';
+  render();
+});
+
+// 단계 탭
+el('tabs').addEventListener('click', e => {
+  const button = e.target.closest('[data-stage]');
+  if (!button) return;
+  state.stage = button.dataset.stage;
   render();
 });
 
@@ -714,17 +701,12 @@ el('clearSearch').addEventListener('click', () => {
 
 // CSV 내보내기 — 현재 화면(조건 결과 또는 검색 결과)의 현재 탭 서류만
 el('csv').addEventListener('click', () => {
-  const rows = [['단계', '서류명', '의무 구분', '확인 구분', '작성·실시 주체', '제출처', '제출·작성 기한', '실시 주기', '근거', '법령URL', '완료', '주기', '주기별 할 일']];
+  const rows = [['메뉴', '단계', '서류명', '의무 구분', '확인 구분', '작성·실시 주체', '제출처', '제출·작성 기한', '실시 주기', '근거', '법령URL', '완료']];
 
-  // 주기별 보기에서는 주기마다 한 줄씩, 그 밖에는 서류마다 한 줄
-  const docs = currentResults().results.map(r => r.doc);
-  const lines = cycleView()
-    ? cycleGroups(docs).filter(g => state.cycle === 'all' || g.cycle.id === state.cycle)
-        .flatMap(g => g.docs.map(d => ({ d, cycles: [g.cycle], key: doneKey(d, g.cycle) })))
-    : docs.filter(d => state.stage === 'all' || d.stage === state.stage)
-        .map(d => ({ d, cycles: cyclesOf(d), key: doneKey(d) }));
-  for (const { d, cycles, key } of lines) {
+  const docs = currentResults().results.map(r => r.doc).filter(isShown);
+  for (const d of docs) {
     rows.push([
+      menuLabel(menuOf(d)),
       stageLabel(d.stage),
       d.name,
       (OBLIGATIONS[d.obligation] || {}).label || '',
@@ -734,10 +716,8 @@ el('csv').addEventListener('click', () => {
       d.deadline,
       d.frequency,
       d.law,
-      d.url,
-      completed[key] ? '완료' : '미완료',
-      cycles.map(c => c.label).join(', '),
-      cycles.map(c => `${c.label}: ${cycleTask(d, c)}`).join(' / '),
+      d.url || '',
+      completed[doneKey(d)] ? '완료' : '미완료',
     ]);
   }
 

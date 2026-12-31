@@ -17,7 +17,6 @@ const TYPES = ['전기', '설비', '조경', '건축'];
 //
 //   processes  : 주요 공정 체크박스 (챙길 서류가 달라지는 기준으로 나눔)
 //   conditions : 현장 조건 체크박스
-//   capacity   : true 면 '설비 용량(kW)' 입력칸을 보여줌
 //   tags       : (공정에만) 이 공정을 고르면 함께 선택된 것으로 볼 작업 id
 //                현장 조건을 따로 체크하지 않아도 관련 서류가 바로 추가됩니다.
 //   suggest    : (공정에만) 이 공정을 고르면 함께 확인해 보라고 안내할 현장 조건 id
@@ -49,7 +48,7 @@ const WORK_OPTIONS = {
     conditions: [
       { id: 'height',        label: '고소작업' },
       { id: 'dig',           label: '굴착작업' },
-      { id: 'traffic_block', label: '교통차단작업' },
+      { id: 'traffic_block', label: '교통 차단 작업' },
       { id: 'vehicle',       label: '차량계 하역운반기계 및 건설기계 등 사용' },
       { id: 'heavyload',     label: '중량물 취급작업' },
       { id: 'electric',      label: '전기 및 정전작업(감전)' },
@@ -58,7 +57,6 @@ const WORK_OPTIONS = {
       { id: 'hazwaste',      label: '지정폐기물 발생 (폐유·PCB 절연유 등)' },
       { id: 'fire',          label: '소방시설 공사 포함' },
     ],
-    capacity: true,
   },
 
   설비: {
@@ -78,13 +76,13 @@ const WORK_OPTIONS = {
     conditions: [
       { id: 'heavy',    label: '중장비·양중장비 사용' },
       { id: 'traffic',  label: '차로 통제·도로 점용' },
+      { id: 'traffic_block', label: '교통 차단 작업' },
       { id: 'high',     label: '높이 31m 이상 건축물의 건설·개조' },
       { id: 'split',    label: '공종 분리발주 / 동시 작업' },
       { id: 'permit',   label: '건축허가 대상 공사' },
       { id: 'waste',    label: '공사 폐기물 5톤 이상 발생' },
       { id: 'hazwaste', label: '지정폐기물 발생 (폐석면·폐유 등)' },
     ],
-    capacity: false,
   },
 
   조경: {
@@ -102,12 +100,12 @@ const WORK_OPTIONS = {
     conditions: [
       { id: 'heavy',    label: '중장비·양중장비 사용' },
       { id: 'traffic',  label: '차로 통제·도로 점용' },
+      { id: 'traffic_block', label: '교통 차단 작업' },
       { id: 'split',    label: '공종 분리발주 / 동시 작업' },
       { id: 'permit',   label: '건축허가 대상 공사' },
       { id: 'waste',    label: '공사 폐기물 5톤 이상 발생' },
       { id: 'hazwaste', label: '지정폐기물 발생 (폐석면·폐유 등)' },
     ],
-    capacity: false,
   },
 
   건축: {
@@ -128,20 +126,17 @@ const WORK_OPTIONS = {
     conditions: [
       { id: 'heavy',    label: '중장비·양중장비 사용' },
       { id: 'traffic',  label: '차로 통제·도로 점용' },
+      { id: 'traffic_block', label: '교통 차단 작업' },
       { id: 'split',    label: '공종 분리발주 / 동시 작업' },
       { id: 'permit',   label: '건축허가 대상 공사' },
       { id: 'waste',    label: '공사 폐기물 5톤 이상 발생' },
       { id: 'hazwaste', label: '지정폐기물 발생 (폐석면·폐유 등)' },
       { id: 'fire',     label: '소방시설 공사 포함' },
     ],
-    capacity: false,
   },
 };
 
 // 설비 용량 입력 범위 (kW)
-const CAPACITY_RANGE = { min: 0, max: 10000 };
-
-
 // ------------------------------------------------------------
 // 처음 열었을 때 / '선택 초기화' 했을 때의 기본값
 // ------------------------------------------------------------
@@ -163,21 +158,32 @@ const STAGES = [
 
 
 // ------------------------------------------------------------
-// 실시 주기 ('주기별' 보기의 탭 / 묶음 순서)
+// 서류 메뉴 (목록 위의 큰 버튼 순서)
+//   서류에 menu: 'submit' 을 적으면 '발주처 관리', 적지 않으면 '시공사 보관' 에 들어갑니다.
+//   '발주처 관리' 서류의 제출처(submitTo)는 자동으로 '발주처' 로 표시됩니다.
+// ------------------------------------------------------------
+const MENUS = [
+  { id: 'submit', label: '발주처 관리' },
+  { id: 'keep',   label: '시공사 보관' },
+];
+
+
+// ------------------------------------------------------------
+// 실시 주기 (서류의 주기 배지, 완료 체크를 새로 시작하는 기준)
 //   서류의 cycles 에는 아래 id 를 씁니다.
 //   법정 주기가 딱 맞는 묶음이 없으면 늦지 않도록 더 짧은 쪽에 넣습니다.
 //     (2일마다 → 매일, 15일마다 → 매주, 2개월마다 → 매월, 2년마다 → 매년)
 //   period : 완료 체크를 새로 시작하는 단위. 없으면 체크가 계속 유지됩니다.
 // ------------------------------------------------------------
 const CYCLES = [
-  { id: 'daily',     label: '매일', hint: '2일마다 하는 일 포함',   period: 'day' },
-  { id: 'weekly',    label: '매주', hint: '15일마다 하는 일 포함',  period: 'week' },
-  { id: 'monthly',   label: '매월', hint: '2개월마다 하는 일 포함', period: 'month' },
-  { id: 'quarterly', label: '분기', hint: '3개월마다',              period: 'quarter' },
-  { id: 'halfyear',  label: '반기', hint: '6개월마다',              period: 'half' },
-  { id: 'yearly',    label: '매년', hint: '2년마다 하는 일 포함',   period: 'year' },
-  { id: 'event',     label: '수시', hint: '해당 작업·계약·사유가 생길 때마다' },
-  { id: 'once',      label: '1회',  hint: '공사 단계마다 한 번 (내용이 바뀌면 다시)' },
+  { id: 'daily',     label: '매일', period: 'day' },
+  { id: 'weekly',    label: '매주', period: 'week' },
+  { id: 'monthly',   label: '매월', period: 'month' },
+  { id: 'quarterly', label: '분기', period: 'quarter' },
+  { id: 'halfyear',  label: '반기', period: 'half' },
+  { id: 'yearly',    label: '매년', period: 'year' },
+  { id: 'event',     label: '수시' },
+  { id: 'once',      label: '1회' },
 ];
 
 
@@ -186,6 +192,7 @@ const CYCLES = [
 // ------------------------------------------------------------
 const OBLIGATIONS = {
   의무:     { label: '법적 의무', className: 'must' },
+  발주처의무: { label: '의무',    className: 'must' },   // 법령 근거 없이 발주처가 의무로 정한 서류
   권고:     { label: '권고',      className: 'advice' },
   계약사항: { label: '계약사항',  className: 'contract' },
 };
@@ -240,8 +247,9 @@ const LAW_URL = {
 //    id         : 고유 영문 이름. 완료 체크 저장에 쓰이므로 한번 정하면 바꾸지 마세요.
 //    name       : 서류명
 //    stage      : 'before' | 'ready' | 'during' | 'after'   (위 STAGES 참고)
+//    menu       : (선택) 'submit' 이면 '발주처 관리' 메뉴. 빼면 '시공사 보관' 메뉴
 //    priority   : true → '우선 확인' / false → '조건 확인' (적용 여부를 추가로 따져봐야 함)
-//    obligation : '의무' | '권고' | '계약사항'   (위 OBLIGATIONS 참고)
+//    obligation : '의무' | '발주처의무' | '권고' | '계약사항'   (위 OBLIGATIONS 참고)
 //    writer     : 작성·실시 주체 (도급인, 수급인, 발주자 등)
 //    submitTo   : 제출처 (제출하지 않고 보존만 하면 그렇게 적음)
 //    deadline   : 제출·작성 기한
@@ -251,10 +259,11 @@ const LAW_URL = {
 //                  할 일 대신 true 를 쓰면 frequency 문구를 그대로 보여줍니다.
 //    desc       : 설명
 //    law        : 근거 법령 문구
-//    url        : 법령 원문 링크 (LAW_URL.xxx 또는 직접 주소)
+//    url        : (선택) 법령 원문 링크 (LAW_URL.xxx 또는 직접 주소). 빼면 링크를 숨김
 //    appliesWhen: 이 서류가 목록에 나오는 조건 (아래 참고)
 //    excludeWhen: (선택) 이 조건을 만족하면 목록에서 제외 (appliesWhen 과 같은 작성법)
-//    showCapacity: (선택) true 면 입력한 설비 용량을 카드에 함께 표시
+//    bySupervision: (선택) 감리 여부를 골랐을 때 바꿔 보여줄 값
+//                  { types: [...], yes: { submitTo: '...' }, no: { submitTo: '...' } } — types 를 빼면 모든 공사 종류
 //    articles   : 펼침(아코디언)에 보여줄 관련 법령 조문. 없으면 []
 //                  { title: '산업안전보건법 제36조(위험성평가의 실시) 발췌',
 //                    effective: '2026. 10. 27.',      ← 해당 법령·고시 시행일
@@ -274,7 +283,7 @@ const LAW_URL = {
 //      allOf        : ['split', 'heavy']        주요 공정·현장 조건이 모두 선택됨
 //      amountMin    : 50                        총공사금액(억원) 50 이상   ※ 금액 미입력 시 불충족
 //      amountMax    : 120                       총공사금액(억원) 120 미만
-//      capacityMin  : 1                         설비 용량(kW) 1 이상
+//      supervision  : 'yes'                     감리 여부 선택값 ('yes' 대상, 'no' 비대상)  ※ 미선택 시 불충족
 //      durationUnderMonths : 1                  공사기간이 1개월 미만      ※ 기간 미입력 시 불충족
 // ============================================================
 const DOCUMENTS = [
@@ -284,6 +293,7 @@ const DOCUMENTS = [
     id: 'ledger',
     name: '기본·설계·공사 안전보건대장',
     stage: 'before',
+    menu: 'submit',
     priority: true,
     obligation: '의무',
     writer: '기본: 건설공사발주자 · 설계: 설계자(발주자 확인) · 공사: 최초 수급인',
@@ -320,6 +330,7 @@ const DOCUMENTS = [
     id: 'edu',
     name: '채용 시·작업내용 변경 시·특별 안전보건교육 기록',
     stage: 'before',
+    menu: 'submit',
     priority: false,
     obligation: '의무',
     writer: '사업주 (도급인·수급인 각자 소속 근로자 대상)',
@@ -347,6 +358,7 @@ const DOCUMENTS = [
     id: 'techguide',
     name: '건설재해예방 기술지도 계약서',
     stage: 'before',
+    menu: 'submit',
     priority: false,
     obligation: '의무',
     writer: '건설공사발주자 또는 건설공사도급인',
@@ -354,7 +366,7 @@ const DOCUMENTS = [
     deadline: '착공일 전날까지 계약 체결',
     frequency: '착공 전 1회 계약',
     cycles: { once: '착공일 전날까지 기술지도 계약 체결' },
-    desc: '공사금액 1억원 이상 120억원 미만(토목공사업 150억원 미만) 또는 건축허가 대상 공사입니다. 공사기간 1개월 미만이면 자동 제외하며, 섬 지역·전담 안전관리자 선임·유해위험방지계획서 제출 공사 등 다른 예외는 따로 확인합니다.',
+    desc: '공사금액 1억원 이상 120억원 미만(토목공사업 150억원 미만) 또는 건축허가 대상 공사입니다. 공사기간 1개월 미만이면 자동 제외하며, 섬 지역·전담 안전관리자 선임·유해위험방지계획서 제출 공사 등 다른 예외는 따로 확인합니다. 계약은 건설재해예방전문지도기관과 체결합니다.',
     law: '산업안전보건법 제73조 / 시행령 제59조',
     url: LAW_URL.산업안전보건법시행령,
     appliesWhen: [
@@ -388,6 +400,7 @@ const DOCUMENTS = [
     id: 'manager',
     name: '안전관리자 선임 및 선임 관련 기록',
     stage: 'before',
+    menu: 'submit',
     priority: false,
     obligation: '의무',
     writer: '사업주 (도급인·수급인 각각, 도급인이 관계수급인 전담 안전관리자를 선임하면 수급인 선임 생략 가능)',
@@ -395,7 +408,7 @@ const DOCUMENTS = [
     deadline: '선임·위탁한 날부터 14일 이내 증명서류 제출',
     frequency: '선임·변경·해임 시마다 · 신규교육은 선임 후 3개월 이내',
     cycles: { event: '선임·변경·해임 시 14일 이내 증명서류 제출, 선임 후 3개월 이내 신규교육' },
-    desc: '공사금액 50억원 이상(관계수급인은 100억원 이상)이면 안전관리자를 선임하고, 120억원(토목공사업 150억원) 이상이면 그 업무만 전담하게 합니다. 선임 인원과 자격 기준은 시행령 별표 3에서 확인합니다.',
+    desc: '공사금액 50억원 이상(관계수급인은 100억원 이상)이면 안전관리자를 선임하고, 120억원(토목공사업 150억원) 이상이면 그 업무만 전담하게 합니다. 선임 인원과 자격 기준은 시행령 별표 3에서 확인합니다. 법정 제출처는 관할 지방고용노동관서입니다.',
     law: '산업안전보건법 제17조 / 시행령 제16조·별표 3 / 시행규칙 제29조',
     url: LAW_URL.산업안전보건법시행령,
     appliesWhen: { amountMin: 50 },
@@ -537,6 +550,11 @@ const DOCUMENTS = [
     law: '건설기술 진흥법 제62조 / 시행령 제98조',
     url: LAW_URL.건설기술진흥법시행령,
     appliesWhen: { anyOf: ['excavate', 'scaffold', 'high', 'heavy', 'a_demolish'] },
+    bySupervision: {
+      types: ['설비', '조경', '건축'],
+      yes: { writer: '건설사업자·주택건설등록업자 (건설사업관리기술인의 사전 검토·확인)' },
+      no: { writer: '건설사업자·주택건설등록업자 (공사감독자의 사전 검토·확인)' },
+    },
     articles: [
       {
         title: "건설기술 진흥법 제62조(건설공사의 안전관리) 발췌",
@@ -625,6 +643,11 @@ const DOCUMENTS = [
     law: '건설기술 진흥법 제62조 제11항·제12항 / 시행령 제101조의2',
     url: LAW_URL.건설기술진흥법,
     appliesWhen: { anyOf: ['scaffold'] },
+    bySupervision: {
+      types: ['설비', '조경', '건축'],
+      yes: { submitTo: '건설사업관리기술인' },
+      no: { submitTo: '공사감독자' },
+    },
     articles: [
       {
         title: "건설기술 진흥법 제62조(건설공사의 안전관리) 발췌",
@@ -711,6 +734,7 @@ const DOCUMENTS = [
     id: 'chief',
     name: '안전보건관리책임자·안전보건총괄책임자 선임 및 업무수행 서류',
     stage: 'before',
+    menu: 'submit',
     priority: true,
     obligation: '의무',
     writer: '사업주 (총괄책임자는 도급인이 지정)',
@@ -990,6 +1014,10 @@ const DOCUMENTS = [
     law: '건설산업기본법 제28조의2 / 시행령 제30조의2 / 시행규칙 제25조의5',
     url: LAW_URL.건설산업기본법시행령,
     appliesWhen: { types: ['설비', '조경', '건축'], amountMax: 70 },
+    bySupervision: {
+      yes: { submitTo: '발주자 또는 감리자' },
+      no: { submitTo: '발주자' },
+    },
     articles: [
       {
         title: "건설산업기본법 제28조의2(건설공사의 직접 시공) 발췌",
@@ -1042,6 +1070,10 @@ const DOCUMENTS = [
     law: '건설산업기본법 제29조·제34조 / 시행령 제32조 / 시행규칙 제26조·제28조',
     url: LAW_URL.건설산업기본법시행규칙,
     appliesWhen: { types: ['설비', '조경', '건축'] },
+    bySupervision: {
+      yes: { submitTo: '통보서: 발주자 또는 감리자 · 지급보증서: 하수급인' },
+      no: { submitTo: '통보서: 발주자 · 지급보증서: 하수급인' },
+    },
     articles: [
       {
         title: "건설산업기본법 제29조(건설공사의 하도급 제한) 발췌",
@@ -1290,6 +1322,7 @@ const DOCUMENTS = [
     id: 'e_manager',
     name: '시공관리책임자 지정통지서',
     stage: 'before',
+    menu: 'submit',
     priority: true,
     obligation: '의무',
     writer: '전기공사업자',
@@ -1345,6 +1378,7 @@ const DOCUMENTS = [
     id: 'e_insurance',
     name: '전기공사 손해배상 보험·공제 증서',
     stage: 'before',
+    menu: 'submit',
     priority: true,
     obligation: '의무',
     writer: '전기공사업자',
@@ -1419,6 +1453,7 @@ const DOCUMENTS = [
     id: 'e_sub',
     name: '전기공사 하도급 통지서',
     stage: 'before',
+    menu: 'submit',
     priority: false,
     obligation: '의무',
     writer: '하도급하려는 전기공사업자 (재하도급은 하수급인)',
@@ -1479,11 +1514,7 @@ const DOCUMENTS = [
     desc: '수전전압 20만볼트 이상 수용설비 설치는 인가, 20만볼트 미만은 신고 대상입니다(시행규칙 별표 1). 저압 자가용전기설비는 사용전검사 신청으로 신고를 갈음할 수 있습니다. 발전설비와 변경공사 기준은 별표 1에서 확인합니다.',
     law: '전기안전관리법 제8조 / 시행규칙 제3조·제4조·제5조·별표 1',
     url: LAW_URL.전기안전관리법시행규칙,
-    appliesWhen: [
-      { types: ['전기'], processAnyOf: ['e_switchgear'] },
-      { types: ['전기'], capacityMin: 1 },
-    ],
-    showCapacity: true,
+    appliesWhen: { types: ['전기'], processAnyOf: ['e_switchgear'] },
     articles: [
       {
         title: "전기안전관리법 제8조(자가용전기설비의 공사계획의 인가 또는 신고) 발췌",
@@ -1537,11 +1568,7 @@ const DOCUMENTS = [
     desc: '선임신고증명서 사본은 사용전검사 신청서의 첨부서류입니다. 일정 규모 이하 설비는 안전관리업무를 대행하게 할 수 있고, 이때는 대행계약서 사본을 첨부해 신고합니다.',
     law: '전기안전관리법 제22조·제23조 / 시행규칙 제25조·제34조',
     url: LAW_URL.전기안전관리법시행규칙,
-    appliesWhen: [
-      { types: ['전기'], processAnyOf: ['e_switchgear'] },
-      { types: ['전기'], capacityMin: 1 },
-    ],
-    showCapacity: true,
+    appliesWhen: { types: ['전기'], processAnyOf: ['e_switchgear'] },
     articles: [
       {
         title: "전기안전관리법 제22조(전기안전관리자의 선임 등) 발췌",
@@ -1594,6 +1621,7 @@ const DOCUMENTS = [
     id: 'e_supervise',
     name: '공사감리 발주·감리원 배치 현황 신고서',
     stage: 'before',
+    menu: 'submit',
     priority: false,
     obligation: '의무',
     writer: '감리업자등 (감리 발주는 발주자)',
@@ -1601,10 +1629,11 @@ const DOCUMENTS = [
     deadline: '공사 시작 전 배치, 배치 후 30일 이내 신고',
     frequency: '배치·변경 배치 시마다',
     cycles: { event: true },
-    desc: '발주자는 감리업자에게 공사감리를 발주해야 합니다. 일반용전기설비 공사, 전기안전관리자가 감리하는 5천만원 미만 수용설비 증설·변경공사, 용량 변경 없는 보수공사 등은 시행령 제20조에 따라 제외될 수 있습니다. 배치확인서는 사용전검사 때 필요할 수 있습니다.',
+    desc: '발주자는 감리업자에게 공사감리를 발주해야 합니다. 일반용전기설비 공사, 전기안전관리자가 감리하는 5천만원 미만 수용설비 증설·변경공사, 용량 변경 없는 보수공사 등은 시행령 제20조에 따라 제외될 수 있습니다. 배치확인서는 사용전검사 때 필요할 수 있습니다. 배치 현황의 법정 신고처는 시·도지사(전력기술인단체에 제출)입니다.',
     law: '전력기술관리법 제12조·제12조의2 / 시행령 제20조 / 시행규칙 제21조의2',
     url: LAW_URL.전력기술관리법시행령,
     appliesWhen: { types: ['전기'] },
+    excludeWhen: { supervision: 'no' },
     articles: [
       {
         title: "전력기술관리법 제12조(공사감리 등) 발췌",
@@ -1674,6 +1703,56 @@ const DOCUMENTS = [
       },
     ],
   },
+  {
+    id: 'e_nosupervise',
+    name: '공사감리 비대상 확인자료',
+    stage: 'before',
+    priority: false,
+    obligation: '권고',
+    writer: '발주자 (시공사는 확인 결과를 받아 보관)',
+    submitTo: '제출 없음 — 비대상 사유와 근거 보관',
+    deadline: '공사 시작 전',
+    frequency: '공사별 1회 · 공사 범위나 금액이 바뀌면 다시 확인',
+    cycles: { once: '비대상 사유와 근거 확인·보관' },
+    desc: '법 제12조 제2항과 시행령 제20조 제2항 중 어느 항목에 해당해 감리를 발주하지 않는지 적은 자료입니다. 법정 서식은 없습니다. 전기안전관리자나 소속 감리원에게 감리업무를 맡기는 조건으로 제외되는 공사는 그 지정·업무수행 자료도 함께 보관합니다.',
+    law: '전력기술관리법 제12조 제2항 / 시행령 제20조 제2항',
+    url: LAW_URL.전력기술관리법시행령,
+    appliesWhen: { types: ['전기'], supervision: 'no' },
+    articles: [
+      {
+        title: "전력기술관리법 제12조(공사감리 등) 발췌",
+        effective: "2025. 10. 1.",
+        text: [
+          "① 전력시설물의 설치ㆍ보수 공사 발주자(이하 “발주자”라 한다)는 전력시설물의 설치ㆍ보수 공사의 품질 확보 및 향상을 위하여 제14조제1항에 따라 공사감리업의 등록을 한 자(이하 “감리업자”라 한다)에게 공사감리를 발주하여야 한다.",
+          "② 제1항에도 불구하고 다음 각 호의 어느 하나에 해당하는 전력시설물의 설치ㆍ보수 공사의 경우에는 감리업자에게 공사감리를 발주하지 아니할 수 있다.",
+          "1. 국가, 지방자치단체, 공기업, 그 밖에 대통령령으로 정하는 기관 또는 단체가 시행하는 전력시설물 공사로서 그 소속 직원 중 감리원 수첩을 발급받은 사람에게 제4항에 따른 배치 기준에 따라 감리업무를 수행하게 하는 공사",
+          "2. 그 밖에 대통령령으로 정하는 소규모 또는 특수시설물 공사",
+        ],
+      },
+      {
+        title: "전력기술관리법 시행령 제20조(공사감리 등) 발췌",
+        effective: "2026. 9. 18.",
+        text: [
+          "② 법 제12조제2항제2호에서 “대통령령으로 정하는 소규모 또는 특수시설물 공사”란 다음 각 호의 전력시설물공사를 말한다.",
+          "1. 「전기사업법」에 따른 일반용전기설비의 전력시설물공사",
+          "2. 「전기사업법」 제16조에 따른 공급약관에서 정한 임시전력을 공급받기 위한 전력시설물공사",
+          "3. 「군사기지 및 군사시설 보호법」에 따른 군사시설 내의 전력시설물공사",
+          "4. 「소방시설공사업법」에 따른 비상전원ㆍ비상조명등 및 비상콘센트설비 공사",
+          "5. 「전기사업법」에 따른 전기사업용전기설비 중 인입선 및 저압배전설비 공사",
+          "6. 「전기사업법」에 따른 전기사업자가 시행하는 전력시설물공사로서 그 소속 직원 중 감리원 수첩을 발급받은 사람에게 법 제12조의2제1항 및 제2항에 따라 감리업무를 수행하게 하는 공사",
+          "7. 다음 각 목의 공사를 시행하는 자가 「전기안전관리법」 제22조에 따라 선임된 전기안전관리자에게 감리업무를 수행하게 하는 공사",
+          "가. 비상용 예비발전설비의 설치ㆍ변경 공사로서 총공사비가 1억원 미만인 공사",
+          "나. 전기수용설비의 증설 또는 변경 공사로서 총공사비가 5천만원 미만인 공사",
+          "다. 「재생에너지 개발ㆍ이용ㆍ보급 촉진법」 제3호에 따른 재생에너지 설비와 「수소경제 육성 및 수소 안전관리에 관한 법률」 제2조제6호 및 제12호에 따른 연료전지등 및 수소에너지 설비의 증설 또는 변경 공사로서 총공사비가 5천만원 미만인 공사",
+          "8. 「전기사업법」에 따른 전기사업자가 시행하는 총도급공사비 5천만원 미만인 전력시설물공사로서 소속 전력기술인에게 공사감리업무를 수행하게 하는 공사",
+          "9. 전력시설물 중 토목ㆍ건축 및 기계 부문의 설비 공사",
+          "10. 발전기 또는 전압 1,000볼트 이상의 변압기ㆍ차단기ㆍ전선로의 용량 변경을 가져오지 아니하는 전력시설물의 보수 공사. 다만, 다음 각 목의 어느 하나에 해당하는 보수 공사는 제외한다.",
+          "가. 「전기사업법」 제61조 및 「전기안전관리법」 제8조에 따른 공사계획의 인가 또는 신고 대상인 보수 공사",
+          "나. 전압 1,000볼트 미만인 전력시설물의 보수 공사로서 「전기사업법」에 따른 자가용전기설비 중 총공사비 5천만원 이상인 전력시설물의 보수 공사와 함께 시행되는 보수 공사",
+        ],
+      },
+    ],
+  },
 
   {
     id: 'g_quality',
@@ -1695,6 +1774,10 @@ const DOCUMENTS = [
     ],
     // 조경식재공사·철거공사만 하는 경우 제외 (건설기술 진흥법 시행규칙 제49조)
     excludeWhen: { processOnly: ['l_plant', 'l_remove', 'm_remove', 'a_demolish'] },
+    bySupervision: {
+      yes: { writer: '건설사업자·주택건설등록업자 (건설사업관리기술인의 사전 검토·확인)' },
+      no: { writer: '건설사업자·주택건설등록업자 (공사감독자의 사전 검토·확인)' },
+    },
     articles: [
       {
         title: "건설기술 진흥법 제55조(건설공사의 품질관리) 발췌",
@@ -1797,6 +1880,10 @@ const DOCUMENTS = [
     law: '건설기술 진흥법 제48조 / 시행규칙 제42조',
     url: LAW_URL.건설기술진흥법,
     appliesWhen: { types: ['설비', '조경', '건축'] },
+    bySupervision: {
+      yes: { submitTo: '설계도서 검토결과는 발주청, 시공상세도면은 건설사업관리기술인의 검토·확인' },
+      no: { submitTo: '설계도서 검토결과는 발주청, 시공상세도면은 공사감독자의 검토·확인' },
+    },
     articles: [
       {
         title: "건설기술 진흥법 제48조(설계도서의 작성 등) 발췌",
@@ -1833,6 +1920,10 @@ const DOCUMENTS = [
     law: '건설기술 진흥법 제57조 / 시행령 제95조',
     url: LAW_URL.건설기술진흥법시행령,
     appliesWhen: { types: ['설비', '조경', '건축'] },
+    bySupervision: {
+      yes: { submitTo: '발주청, 건설사업관리용역사업자, 건축 공사감리자 또는 주택 감리자 중 하나' },
+      no: { submitTo: '발주청 또는 공사감독자' },
+    },
     articles: [
       {
         title: "건설기술 진흥법 제57조(건설자재ㆍ부재의 품질 확보 등) 발췌",
@@ -2053,7 +2144,6 @@ const DOCUMENTS = [
     law: '전기사업법 제2조·제61조 / 시행령 제42조 / 시행규칙 제28조·제29조·제30조',
     url: LAW_URL.전기사업법시행규칙,
     appliesWhen: { types: ['전기'], anyOf: ['utility'] },
-    showCapacity: true,
     articles: [
       {
         title: "전기사업법 제61조(전기사업용전기설비의 공사계획의 인가 또는 신고) 발췌",
@@ -2240,6 +2330,7 @@ const DOCUMENTS = [
     id: 'risk',
     name: '위험성평가 기록 및 개선조치 자료 (최초평가)',
     stage: 'ready',
+    menu: 'submit',
     priority: true,
     obligation: '의무',
     writer: '도급인·수급인 각각 또는 공동 실시 (각각 실시 시 도급인은 수급인 결과 검토)',
@@ -2307,6 +2398,7 @@ const DOCUMENTS = [
     id: 'capability',
     name: '산재예방조치능력평가서 (적격 수급인 선정)',
     stage: 'ready',
+    menu: 'submit',
     priority: true,
     obligation: '의무',
     writer: '도급인 (수급인·하수급인을 선정하는 사업주)',
@@ -2338,12 +2430,57 @@ const DOCUMENTS = [
       },
     ],
   },
+  {
+    id: 'highway_report',
+    name: '고속도로 순찰대 신고',
+    stage: 'ready',
+    priority: true,
+    obligation: '의무',
+    writer: '도급인',
+    submitTo: '고속도로 순찰대',
+    deadline: '해당 사업장에서 작업을 시작하기 전',
+    frequency: '최초 작업 시작 전 1회',
+    cycles: { once: '최초 작업을 시작하기 전 고속도로 순찰대에 신고' },
+    desc: '고속도로에서 교통을 차단하고 작업하는 공사가 대상입니다. 차단 일시, 구간, 방법 등 신고 내용과 양식은 관할 고속도로 순찰대에 확인합니다. 도로를 파거나 뚫는 공사는 도로교통법 제69조에 따라 공사시행 3일 전까지 신고해야 합니다.',
+    law: '도로교통법 제69조 / 관할 고속도로 순찰대·발주처 기준(개별 확인)',
+    url: LAW_URL.도로교통법,
+    appliesWhen: { anyOf: ['traffic_block'] },
+    articles: [
+      {
+        title: "도로교통법 제69조(도로공사의 신고 및 안전조치 등) 발췌",
+        effective: "2026. 10. 13.",
+        text: [
+          "① 도로관리청 또는 공사시행청의 명령에 따라 도로를 파거나 뚫는 등 공사를 하려는 사람(이하 이 조에서 “공사시행자”라 한다)은 공사시행 3일 전에 그 일시, 공사구간, 공사기간 및 시행방법, 그 밖에 필요한 사항을 관할 경찰서장에게 신고하여야 한다. 다만, 산사태나 수도관 파열 등으로 긴급히 시공할 필요가 있는 경우에는 그에 알맞은 안전조치를 하고 공사를 시작한 후에 지체 없이 신고하여야 한다.",
+          "③ 공사시행자는 공사기간 중 차마의 통행을 유도하거나 지시 등을 할 필요가 있을 때에는 관할 경찰서장의 지시에 따라 교통안전시설을 설치하여야 한다.",
+          "④ 공사시행자는 공사기간 중 공사의 규모, 주변 교통환경 등을 고려하여 필요한 경우 관할 경찰서장의 지시에 따라 안전요원 또는 안전유도 장비를 배치하여야 한다.",
+        ],
+      },
+    ],
+  },
 
   // ───────────── 시공 중 ─────────────
+  {
+    id: 'smartroad',
+    name: '스마트도로통합플랫폼 작업계획 등록',
+    stage: 'during',
+    priority: true,
+    obligation: '발주처의무',
+    writer: '도급인',
+    submitTo: '한국도로공사',
+    deadline: '작업 1일 전',
+    frequency: '매 작업 전일',
+    cycles: { daily: '다음 날 작업계획을 스마트도로통합플랫폼에 등록' },
+    desc: '한국도로공사 발주 공사가 대상입니다. 작업 전날까지 다음 날의 작업계획을 스마트도로통합플랫폼에 등록합니다.',
+    law: '확인 중',
+    appliesWhen: 'always',
+    articles: [],
+  },
+
   {
     id: 'ledger_check',
     name: '공사안전보건대장 이행 확인 기록',
     stage: 'during',
+    menu: 'submit',
     priority: true,
     obligation: '의무',
     writer: '건설공사발주자',
@@ -2459,6 +2596,7 @@ const DOCUMENTS = [
     id: 'techguide_visit',
     name: '건설재해예방 기술지도 결과보고서·조치 기록',
     stage: 'during',
+    menu: 'submit',
     priority: false,
     obligation: '의무',
     writer: '건설재해예방전문지도기관 (지도 실시), 건설공사도급인 (지적사항 조치)',
@@ -2605,6 +2743,7 @@ const DOCUMENTS = [
     id: 'risk_event',
     name: '위험성평가 기록 및 개선조치 자료 (수시평가)',
     stage: 'during',
+    menu: 'submit',
     priority: true,
     obligation: '의무',
     writer: '도급인·수급인 각각 또는 공동 실시 (각각 실시 시 도급인은 수급인 결과 검토)',
@@ -2749,6 +2888,7 @@ const DOCUMENTS = [
     id: 'risk_yearly',
     name: '위험성평가 기록 및 개선조치 자료 (정기평가)',
     stage: 'during',
+    menu: 'submit',
     priority: true,
     obligation: '의무',
     writer: '도급인·수급인 각각 또는 공동 실시 (각각 실시 시 도급인은 수급인 결과 검토)',
@@ -2836,6 +2976,7 @@ const DOCUMENTS = [
     id: 'settlement',
     name: '산업안전보건관리비 사용명세서',
     stage: 'during',
+    menu: 'submit',
     priority: false,
     obligation: '의무',
     writer: '건설공사도급인',
@@ -2869,6 +3010,7 @@ const DOCUMENTS = [
     id: 'settlement_check',
     name: '산업안전보건관리비 사용내역 확인서',
     stage: 'during',
+    menu: 'submit',
     priority: false,
     obligation: '의무',
     writer: '건설공사도급인 (발주자 또는 감리자가 확인)',
@@ -2880,6 +3022,10 @@ const DOCUMENTS = [
     law: '산업안전보건법 제72조 / 관리비 고시 제9조',
     url: LAW_URL.산업안전보건법시행규칙,
     appliesWhen: { amountMin: 0.4 },
+    bySupervision: {
+      yes: { submitTo: '발주자 또는 감리자' },
+      no: { writer: '건설공사도급인 (발주자가 확인)', submitTo: '발주자', cycles: { halfyear: '발주자의 사용내역 확인 받기' }, desc: '공사금액 4천만원 이상 공사가 대상입니다. 사용명세서와 증빙을 준비해 발주자의 확인을 받습니다.' },
+    },
     articles: [
       {
         title: "산업안전보건법 제72조(건설공사 등의 산업안전보건관리비 계상 등) 발췌",
@@ -2902,6 +3048,7 @@ const DOCUMENTS = [
     id: 'e_supreport_quarter',
     name: '책임감리원 분기보고서',
     stage: 'during',
+    menu: 'submit',
     priority: false,
     obligation: '의무',
     writer: '책임감리원',
@@ -2913,6 +3060,7 @@ const DOCUMENTS = [
     law: '전력기술관리법 제12조의2 / 시행규칙 제22조',
     url: LAW_URL.전력기술관리법시행규칙,
     appliesWhen: { types: ['전기'] },
+    excludeWhen: { supervision: 'no' },
     articles: [
       {
         title: "전력기술관리법 시행규칙 제22조(감리원의 업무 등) 발췌",
@@ -2937,6 +3085,7 @@ const DOCUMENTS = [
     id: 'e_supreport_event',
     name: '책임감리원 수시보고서',
     stage: 'during',
+    menu: 'submit',
     priority: false,
     obligation: '의무',
     writer: '책임감리원',
@@ -2948,6 +3097,7 @@ const DOCUMENTS = [
     law: '전력기술관리법 제12조의2 / 시행규칙 제22조',
     url: LAW_URL.전력기술관리법시행규칙,
     appliesWhen: { types: ['전기'] },
+    excludeWhen: { supervision: 'no' },
     articles: [
       {
         title: "전력기술관리법 시행규칙 제22조(감리원의 업무 등) 발췌",
@@ -3302,6 +3452,7 @@ const DOCUMENTS = [
     id: 'daily',
     name: '작업 전 안전점검·TBM 및 개선조치 기록',
     stage: 'during',
+    menu: 'submit',
     priority: false,
     obligation: '권고',
     writer: '사업주·관리감독자',
@@ -3502,6 +3653,7 @@ const DOCUMENTS = [
     id: 'council',
     name: '도급 안전보건협의체 회의록',
     stage: 'during',
+    menu: 'submit',
     priority: false,
     obligation: '의무',
     writer: '도급인 (수급인 전원이 협의체에 참여)',
@@ -3552,6 +3704,7 @@ const DOCUMENTS = [
     id: 'joint_check',
     name: '합동안전보건점검 기록',
     stage: 'during',
+    menu: 'submit',
     priority: false,
     obligation: '의무',
     writer: '도급인 (도급인·관계수급인과 각 소속 근로자 1명으로 점검반 구성)',
@@ -3603,6 +3756,7 @@ const DOCUMENTS = [
     id: 'patrol',
     name: '도급인 작업장 순회점검 기록',
     stage: 'during',
+    menu: 'submit',
     priority: false,
     obligation: '의무',
     writer: '도급인',
@@ -4244,6 +4398,7 @@ const DOCUMENTS = [
     id: 'e_log',
     name: '전기설비 안전관리 기록 (점검·교육·보수)',
     stage: 'during',
+    menu: 'submit',
     priority: false,
     obligation: '의무',
     writer: '전기안전관리자',
@@ -4251,7 +4406,7 @@ const DOCUMENTS = [
     deadline: '작성 후 4년간 보존',
     frequency: '점검, 교육, 수리·개조·보수 시마다',
     cycles: { event: '점검, 교육, 수리·개조·보수 시마다 기록' },
-    desc: '전기안전관리자를 선임한 설비에 적용됩니다. 유지보수 공사를 했다면 수리·개조·보수 내용이 전기안전관리자의 기록에 남아야 합니다.',
+    desc: '전기안전관리자를 선임한 설비에 적용됩니다. 유지보수 공사를 했다면 수리·개조·보수 내용이 전기안전관리자의 기록에 남아야 합니다. 정기검사 때는 한국전기안전공사에 제출합니다(종합정보시스템에 매월 입력하면 생략 가능).',
     law: '전기안전관리법 제24조 / 시행규칙 제36조',
     url: LAW_URL.전기안전관리법시행규칙,
     appliesWhen: { types: ['전기'] },
@@ -4531,7 +4686,11 @@ const DOCUMENTS = [
     desc: '발주청이 시행하는 총공사비 200억원 이상 공사 중 시행령 별표 7에 해당하는 공사는 감독 권한대행 등 건설사업관리 대상입니다. 200억원 미만이라도 발주청이 건설사업관리를 맡긴 공사라면 작성합니다.',
     law: '건설기술 진흥법 제39조 / 시행령 제55조 / 시행규칙 제36조',
     url: LAW_URL.건설기술진흥법시행규칙,
-    appliesWhen: { types: ['설비', '조경', '건축'], amountMin: 200 },
+    appliesWhen: [
+      { types: ['설비', '조경', '건축'], amountMin: 200 },
+      { types: ['설비', '조경', '건축'], supervision: 'yes' },
+    ],
+    excludeWhen: { supervision: 'no' },
     articles: [
       {
         title: "건설기술 진흥법 제39조(건설사업관리 등의 시행) 발췌",
@@ -4873,7 +5032,11 @@ const DOCUMENTS = [
     desc: '발주청이 시행하는 총공사비 200억원 이상 공사 중 시행령 별표 7에 해당하는 공사는 감독 권한대행 등 건설사업관리 대상입니다. 200억원 미만이라도 발주청이 건설사업관리를 맡긴 공사라면 작성합니다.',
     law: '건설기술 진흥법 제39조 / 시행령 제55조 / 시행규칙 제36조',
     url: LAW_URL.건설기술진흥법시행규칙,
-    appliesWhen: { types: ['설비', '조경', '건축'], amountMin: 200 },
+    appliesWhen: [
+      { types: ['설비', '조경', '건축'], amountMin: 200 },
+      { types: ['설비', '조경', '건축'], supervision: 'yes' },
+    ],
+    excludeWhen: { supervision: 'no' },
     articles: [
       {
         title: "건설기술 진흥법 제39조(건설사업관리 등의 시행) 발췌",
@@ -4945,11 +5108,7 @@ const DOCUMENTS = [
     desc: '공사계획 인가·신고 대상 설비를 설치·변경했다면 사용 전에 검사에 합격해야 합니다. 용량별 인가·신고 대상은 전기안전관리법 시행규칙 별표 1, 검사 시기는 별표 3에서 확인합니다.',
     law: '전기안전관리법 제9조 / 시행규칙 제6조',
     url: LAW_URL.전기안전관리법시행규칙,
-    appliesWhen: [
-      { types: ['전기'], processAnyOf: ['e_switchgear'] },
-      { types: ['전기'], capacityMin: 1 },
-    ],
-    showCapacity: true,
+    appliesWhen: { types: ['전기'], processAnyOf: ['e_switchgear'] },
     articles: [
       {
         title: "전기안전관리법 제9조(사용전검사)",
@@ -5033,6 +5192,10 @@ const DOCUMENTS = [
     law: '공사계약 조건·발주기관 지침(개별 확인)',
     url: LAW_URL.국가법령정보센터,
     appliesWhen: 'always',
+    bySupervision: {
+      yes: { submitTo: '발주자·감리자' },
+      no: { submitTo: '발주자·공사감독자' },
+    },
     articles: [],
   },
   {
@@ -5050,6 +5213,7 @@ const DOCUMENTS = [
     law: '전력기술관리법 제12조의2 / 시행령 제19조 / 시행규칙 제21조의3·제22조',
     url: LAW_URL.전력기술관리법시행규칙,
     appliesWhen: { types: ['전기'] },
+    excludeWhen: { supervision: 'no' },
     articles: [
       {
         title: "전력기술관리법 제12조의2(감리원의 배치 등) 발췌",
@@ -5267,11 +5431,10 @@ const DOCUMENTS = [
     deadline: '검사받으려는 날 7일 전까지 신청, 합격 후 사용',
     frequency: '대상 공사마다 (검사 시기는 시행규칙 별표 9)',
     cycles: { event: true },
-    desc: '공사계획 인가서 또는 신고수리서 사본, 설계도서와 감리원 배치확인서, 전기안전관리자 선임신고증명서 사본 등을 첨부합니다. 검사확인증은 검사완료일부터 5일 이내에 나옵니다. 불합격해도 안전상 지장이 없으면 1년 범위에서 임시사용을 받을 수 있습니다.',
+    desc: '공사계획 인가서 또는 신고수리서 사본, 설계도서와 감리원 배치확인서(전기안전관리자가 자체감리를 하면 이를 확인할 수 있는 서류), 전기안전관리자 선임신고증명서 사본 등을 첨부합니다. 검사확인증은 검사완료일부터 5일 이내에 나옵니다. 불합격해도 안전상 지장이 없으면 1년 범위에서 임시사용을 받을 수 있습니다.',
     law: '전기사업법 제63조·제64조 / 시행규칙 제31조·제34조',
     url: LAW_URL.전기사업법시행규칙,
     appliesWhen: { types: ['전기'], anyOf: ['utility'] },
-    showCapacity: true,
     articles: [
       {
         title: "전기사업법 제63조(사용전검사)",
@@ -5319,6 +5482,15 @@ const DOCUMENTS = [
     ],
   },
 ];
+
+
+// '발주처 관리' 메뉴(menu: 'submit') 서류는 제출처를 모두 '발주처' 로 표시
+for (const d of DOCUMENTS.filter(d => d.menu === 'submit')) {
+  d.submitTo = '발주처';
+  for (const id of ['yes', 'no']) {
+    if (d.bySupervision?.[id]?.submitTo) d.bySupervision[id].submitTo = '발주처';
+  }
+}
 
 
 // ============================================================
@@ -5388,6 +5560,8 @@ const LAW_ALIASES = {
 };
 
 const SYNONYMS = {
+  '고순대': ['고속도로 순찰대'],
+  '고속도로순찰대': ['고속도로 순찰대'],
   '산재예방조치능력': ['산재예방조치능력평가', '적격 수급인'],
   '산재예방능력': ['산재예방조치능력평가'],
   '산업재해예방조치능력': ['산재예방조치능력평가'],
