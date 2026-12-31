@@ -54,7 +54,7 @@ const Search = (() => {
     { key: 'law',      label: '근거',       weight: 8,  get: d => d.law,                                               fuzzy: true, cho: true },
     { key: 'artTitle', label: '조문 제목',  weight: 6,  get: d => (d.articles || []).map(a => a.title).join(' '),        fuzzy: true, cho: true },
     { key: 'desc',     label: '설명',       weight: 3,  get: d => d.desc,                                              fuzzy: true },
-    { key: 'facts',    label: '주체·기한',  weight: 2,  get: d => [d.writer, d.submitTo, d.deadline, d.frequency].join(' ') },
+    { key: 'facts',    label: '주체·기한·주기',  weight: 2,  get: d => [d.writer, d.submitTo, d.deadline, d.frequency, ...CYCLES.filter(c => c.period && d.cycles[c.id]).map(c => c.label), ...Object.values(d.cycles).filter(v => v !== true)].join(' ') },
     { key: 'artText',  label: '조문 본문',  weight: 1,  get: d => (d.articles || []).flatMap(a => a.text).join(' ') },
   ];
 
