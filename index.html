@@ -185,6 +185,7 @@ function periodKey(period, now = new Date()) {
   switch (period) {
     case 'day':     return ymd(now);
     case 'week':    return ymd(new Date(y, m, now.getDate() - (now.getDay() + 6) % 7)); // 그 주 월요일
+    case 'days15':  return `${y}-${String(m + 1).padStart(2, '0')}-${now.getDate() <= 15 ? 'A' : 'B'}`; // 1일~15일 / 16일~말일
     case 'month':   return `${y}-${String(m + 1).padStart(2, '0')}`;
     case 'quarter': return `${y}-Q${Math.floor(m / 3) + 1}`;
     case 'half':    return `${y}-H${m < 6 ? 1 : 2}`;
@@ -194,7 +195,7 @@ function periodKey(period, now = new Date()) {
 const SUPERVISION = { yes: '감리 대상', no: '감리 비대상' };
 const SUBCONTRACT = { yes: '하도급 시행', no: '하도급 미시행' };
 const CONTRACT = { single: '단년공사', multi: '연차공사' };
-const PERIOD_NAMES = { day: '오늘', week: '이번 주', month: '이번 달', quarter: '이번 분기', half: '이번 반기', year: '올해' };
+const PERIOD_NAMES = { day: '오늘', week: '이번 주', days15: '이번 15일', month: '이번 달', quarter: '이번 분기', half: '이번 반기', year: '올해' };
 
 // 완료 체크 저장 이름 — 반복 주기 서류는 '서류id|주기|기간', 수시·1회 서류는 '서류id'
 function doneKey(d) {
@@ -249,10 +250,13 @@ function durationInfo() {
   const end = parseDate(state.endDate);
   if (!start || !end || end < start) return null;
   const days = Math.round((end - start) / 86400000) + 1; // 착공일·준공일 포함
-  // n개월 미만인가: 준공일이 '착공일 + n개월' 보다 앞이면 미만
+  // n개월 미만인가: 착공일을 첫날로 세어 n개월이 차는 날보다 준공일이 앞이면 미만
+  //   3/1 시작 → 3/31 에 1개월, 3/31 시작 → (4/31 이 없으므로) 4/30 에 1개월
   const underMonths = n => {
-    const limit = new Date(start.getFullYear(), start.getMonth() + n, start.getDate());
-    return end < limit;
+    const [y, m, d] = [start.getFullYear(), start.getMonth() + n, start.getDate()];
+    const monthEnd = new Date(y, m + 1, 0);
+    const fullDay = d > monthEnd.getDate() ? monthEnd : new Date(y, m, d - 1);
+    return end < fullDay;
   };
   return { days, underMonths };
 }
