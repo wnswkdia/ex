@@ -29,9 +29,23 @@
     <div class="field">
       <div class="field-label">03. 공사기간</div>
       <div class="date-row">
-        <label class="date-box"><span>착공일</span><input id="startDate" type="date"></label>
+        <div class="date-box">
+          <label for="startDate">착공일</label>
+          <div class="date-field">
+            <input id="startDate" type="text" inputmode="numeric" autocomplete="off" maxlength="10" placeholder="연-월-일">
+            <span class="date-icon" aria-hidden="true"></span>
+            <input id="startDatePicker" class="date-picker" type="date" tabindex="-1" aria-label="착공일 달력에서 고르기">
+          </div>
+        </div>
         <span class="date-sep">~</span>
-        <label class="date-box"><span>준공일</span><input id="endDate" type="date"></label>
+        <div class="date-box">
+          <label for="endDate">준공일</label>
+          <div class="date-field">
+            <input id="endDate" type="text" inputmode="numeric" autocomplete="off" maxlength="10" placeholder="연-월-일">
+            <span class="date-icon" aria-hidden="true"></span>
+            <input id="endDatePicker" class="date-picker" type="date" tabindex="-1" aria-label="준공일 달력에서 고르기">
+          </div>
+        </div>
       </div>
       <p class="hint" id="durationHint">기간을 입력하면 1개월 미만 공사 예외 등을 자동 판정합니다.</p>
     </div>
@@ -49,9 +63,23 @@
     </div>
 
     <div class="field">
-      <div class="field-label">06. 감리 여부 <span class="counter" id="supervisionState">미선택</span></div>
-      <div class="options supervision" id="supervision"></div>
-      <p class="hint" id="supervisionHint"></p>
+      <div class="field-label">06. 기타사항</div>
+      <p class="hint">고르면 그에 맞는 서류만 표시합니다. 모르면 비워 두세요.</p>
+      <div class="etc-item">
+        <div class="etc-label">감리 여부 <span class="counter" id="supervisionState">미선택</span></div>
+        <div class="options supervision" id="supervision"></div>
+        <p class="hint" id="supervisionHint"></p>
+      </div>
+      <div class="etc-item">
+        <div class="etc-label">하도급 여부 <span class="counter" id="subcontractState">미선택</span></div>
+        <div class="options supervision" id="subcontract"></div>
+        <p class="hint" id="subcontractHint"></p>
+      </div>
+      <div class="etc-item">
+        <div class="etc-label">연차공사 여부 <span class="counter" id="contractState">미선택</span></div>
+        <div class="options supervision" id="contract"></div>
+        <p class="hint" id="contractHint"></p>
+      </div>
     </div>
 
     <p class="fine">※ 복수 선택 가능. 판정은 입력값 기준의 1차 안내이며, 정확한 법령상 공사 범위는 별도 확인이 필요합니다.</p>
@@ -78,7 +106,7 @@
     <p class="fine">※ 이 서비스에 등록된 서류와 관련 조문 안에서만 찾습니다. 공사 조건 입력값과 관계없이 전체 서류에서 검색합니다.</p>
     <button class="reset" id="clearSearch">검색어 지우기</button>
   </div>
-</aside><section><div class="result-head"><p class="overline">맞춤형 서류 체크리스트</p><h2 id="resultTitle">공사 준비서류를 확인하세요</h2><p id="resultSub">선택한 조건을 바탕으로 관련 서류를 분류했습니다.</p><div class="stats"><div class="stat"><strong id="total">0</strong><span>검토할 서류</span></div><div class="stat"><strong id="must">0</strong><span>우선 확인 대상</span></div><div class="stat"><strong id="complete">0</strong><span>완료 표시</span></div></div></div><div class="notice"><strong>꼭 확인하세요.</strong> 이 서비스는 법령 기반의 1차 검토용 안내입니다. ‘우선 확인’은 모든 현장에서의 법적 의무 확정을 뜻하지 않습니다. 발주형태·공사기간·시설물 규모·인허가·관할 지자체 규정에 따라 실제 의무와 서식이 달라질 수 있으며, 제출 전에 최신 법령과 발주처·감독기관 요구사항을 확인해야 합니다.</div><div class="menu-switch" id="menuSwitch"></div><div class="toolbar"><div class="tabs" id="tabs"></div><div class="actions"><button class="action" id="csv">CSV 내보내기</button><button class="action" onclick="window.print()">인쇄 / PDF</button></div></div><div id="results"></div><div class="footer">법령 검토 기준일: 2026년 12월 31일 (국가법령정보센터 현행 법령, 행정규칙 일부는 12월 2일) · 링크: 국가법령정보센터 등 공식 법령 원문 · 실제 적용 여부는 반드시 현장별 검토 필요.<br>반복해서 챙기는 서류의 완료 표시는 날짜·주·월·분기·반기·연도가 바뀌면 새로 시작합니다. 완료 표시는 현재 브라우저에만 보관되며 다른 기기와 동기화되지 않습니다.</div></section></div></main>
+</aside><section><div class="result-head"><p class="overline">맞춤형 서류 체크리스트</p><h2 id="resultTitle">공사 준비서류를 확인하세요</h2><p id="resultSub">선택한 조건을 바탕으로 관련 서류를 분류했습니다.</p><div class="stats"><div class="stat"><strong id="total">0</strong><span>검토할 서류</span></div><div class="stat"><strong id="complete">0</strong><span>완료 표시</span></div></div></div><div class="notice"><strong>꼭 확인하세요.</strong> 이 서비스는 법령 기반의 1차 검토용 안내입니다. 표시된 서류가 모든 현장에서의 법적 의무 확정을 뜻하지는 않습니다. 발주형태·공사기간·시설물 규모·인허가·관할 지자체 규정에 따라 실제 의무와 서식이 달라질 수 있으며, 제출 전에 최신 법령과 발주처·감독기관 요구사항을 확인해야 합니다.</div><div class="menu-switch" id="menuSwitch"></div><div class="toolbar"><div class="tabs" id="tabs"></div><div class="actions"><button class="action" id="csv">CSV 내보내기</button><button class="action" onclick="window.print()">인쇄 / PDF</button></div></div><div id="results"></div><div class="footer">법령 검토 기준일: 2026년 12월 31일 (국가법령정보센터 현행 법령, 행정규칙 일부는 12월 2일) · 링크: 국가법령정보센터 등 공식 법령 원문 · 실제 적용 여부는 반드시 현장별 검토 필요.<br>반복해서 챙기는 서류의 완료 표시는 날짜·주·월·분기·반기·연도가 바뀌면 새로 시작합니다. 완료 표시는 현재 브라우저에만 보관되며 다른 기기와 동기화되지 않습니다.</div></section></div></main>
 <script src="./data.js"></script>
 <script src="./search.js"></script>
 <script>
@@ -112,10 +140,13 @@ function defaultState() {
     amountWon: null,      // 총 공사금액(원). 미입력이면 null
     startDate: '',        // 착공일 'YYYY-MM-DD'
     endDate: '',          // 준공일 'YYYY-MM-DD'
+    dateText: { startDate: '', endDate: '' }, // 입력칸에 보이는 글자 (연-월-일)
     processes: [],        // 선택한 주요 공정 id
     conditions: [],       // 선택한 현장 조건 id
     supervision: null,    // 감리 여부 'yes'(대상) | 'no'(비대상). 미선택이면 null
-    menu: 'keep',         // 선택된 메뉴 'submit'(발주처 관리) | 'keep'(시공사 보관)
+    subcontract: null,    // 하도급 여부 'yes'(시행) | 'no'(미시행). 미선택이면 null
+    contract: null,       // 연차공사 여부 'single'(단년) | 'multi'(연차). 미선택이면 null
+    menu: 'submit',       // 처음 화면은 발주처 관리. 선택된 메뉴 'submit'(발주처 관리) | 'keep'(시공사 보관)
     stage: 'all',         // 선택된 단계 탭
   };
 }
@@ -161,6 +192,8 @@ function periodKey(period, now = new Date()) {
   }
 }
 const SUPERVISION = { yes: '감리 대상', no: '감리 비대상' };
+const SUBCONTRACT = { yes: '하도급 시행', no: '하도급 미시행' };
+const CONTRACT = { single: '단년공사', multi: '연차공사' };
 const PERIOD_NAMES = { day: '오늘', week: '이번 주', month: '이번 달', quarter: '이번 분기', half: '이번 반기', year: '올해' };
 
 // 완료 체크 저장 이름 — 반복 주기 서류는 '서류id|주기|기간', 수시·1회 서류는 '서류id'
@@ -229,6 +262,9 @@ function durationInfo() {
 // 3. 판정 함수 — data.js 의 appliesWhen / excludeWhen 규칙을 해석
 // ============================================================
 
+// 착공일과 준공일의 연도가 다른지 (둘 다 입력했을 때만 true 가 될 수 있음)
+const crossesYear = () => Boolean(state.startDate && state.endDate) && state.startDate.slice(0, 4) !== state.endDate.slice(0, 4);
+
 function matchesRule(rule) {
   const picked = [...state.processes, ...processTags(), ...state.conditions];
 
@@ -247,6 +283,10 @@ function matchesRule(rule) {
   }
 
   if (rule.supervision && rule.supervision !== state.supervision) return false;
+  if (rule.subcontract && rule.subcontract !== state.subcontract) return false;
+  if (rule.contract && rule.contract !== state.contract) return false;
+  if (rule.crossYear !== undefined && rule.crossYear !== crossesYear()) return false;
+  if (rule.noneOf && rule.noneOf.some(id => picked.includes(id))) return false;
 
   if (rule.durationUnderMonths !== undefined) {
     const dur = durationInfo();
@@ -268,20 +308,23 @@ function applicable(doc) {
   return matchesWhen(doc.appliesWhen);
 }
 
-const isReview = doc => !doc.priority;
 const included = () => DOCUMENTS.filter(applicable);
 
-// 감리 여부를 고르면 서류의 제출처·작성 주체 등을 그에 맞는 값(bySupervision)으로 바꿔 줌
-function withSupervision(d) {
-  const by = d.bySupervision;
-  if (!by || !state.supervision || (by.types && !by.types.includes(state.type))) return d;
-  return { ...d, ...by[state.supervision] };
+// 감리·하도급·연차공사 여부를 고르면 서류의 제출처·작성 주체 등을 그에 맞는 값(bySupervision, bySubcontract, byContract)으로 바꿔 줌
+function withChoice(d, by, choice) {
+  if (!by || !choice || (by.types && !by.types.includes(state.type))) return d;
+  return { ...d, ...by[choice] };
 }
+const withChoices = d => [
+  [d.bySupervision, state.supervision],
+  [d.bySubcontract, state.subcontract],
+  [d.byContract, state.contract],
+].reduce((doc, [by, choice]) => withChoice(doc, by, choice), d);
 
 // 감리 여부 안내 문구
 function supervisionHint() {
   const electric = state.type === '전기';
-  if (!state.supervision) return '선택하면 감리 대상·비대상에 맞는 서류만 표시합니다. 모르면 비워 두세요.';
+  if (!state.supervision) return '';
   if (state.supervision === 'yes') {
     return electric
       ? '감리원 배치 신고와 감리보고서를 포함합니다.'
@@ -290,6 +333,25 @@ function supervisionHint() {
   if (electric) return '감리 서류를 빼고 비대상 확인자료를 추가합니다. 전력기술관리법 시행령 제20조 제2항에 해당하는지 확인하세요.';
   return '감리 서류를 빼고, 제출처를 발주자·공사감독자 기준으로 표시합니다.' +
     (amountEok() >= 200 ? ' 발주청이 시행하는 총공사비 200억원 이상 공사는 감리(감독 권한대행) 대상일 수 있으니 확인하세요.' : '');
+}
+
+// 하도급 여부 안내 문구
+function subcontractHint() {
+  const electric = state.type === '전기';
+  if (!state.subcontract) return '';
+  if (state.subcontract === 'no') return '하도급 통지·통보서 등 하도급이 있을 때만 필요한 서류를 뺍니다.';
+  return electric
+    ? '하도급 통지서를 포함합니다. 전기공사 하도급은 전기공사업법 시행령 제10조의 요건을 모두 갖춘 일부 공사만 가능합니다.'
+    : '하도급계약 통보서와 하도급대금 지급보증서를 포함합니다.';
+}
+
+// 연차공사 여부 안내 문구
+function contractHint() {
+  if (!state.contract) return '';
+  if (state.contract === 'multi') return '차수별 계약서, 계약보증금 반환 등 연차공사 서류를 추가하고, 착공계·준공계·하자보수보증금을 차수별로 표시합니다.';
+  return crossesYear()
+    ? '공사기간이 해를 넘기므로 위험성평가 정기평가와 폐기물 연도별 실적보고는 그대로 표시합니다.'
+    : '위험성평가 정기평가, 폐기물 연도별 실적보고 등 해를 넘길 때만 필요한 서류를 뺍니다. 해를 넘기는 공사는 03. 공사기간을 입력하세요.';
 }
 
 // 공정을 고르지 않았을 때와 비교해 추가·제외된 서류
@@ -327,9 +389,36 @@ function renderPanel() {
   el('supervision').innerHTML = Object.entries(SUPERVISION)
     .map(([id, label]) => `<button type="button" class="opt ${state.supervision === id ? 'active' : ''}" data-supervision="${id}" aria-pressed="${state.supervision === id}">${label}</button>`)
     .join('');
+  el('subcontract').innerHTML = Object.entries(SUBCONTRACT)
+    .map(([id, label]) => `<button type="button" class="opt ${state.subcontract === id ? 'active' : ''}" data-subcontract="${id}" aria-pressed="${state.subcontract === id}">${label}</button>`)
+    .join('');
+  el('contract').innerHTML = Object.entries(CONTRACT)
+    .map(([id, label]) => `<button type="button" class="opt ${state.contract === id ? 'active' : ''}" data-contract="${id}" aria-pressed="${state.contract === id}">${label}</button>`)
+    .join('');
 }
 
 // 입력칸 값과 안내 문구를 state 에 맞게 갱신 (매번 호출)
+// 공사기간 입력칸 — 표시 순서를 항상 연-월-일로 고정
+//   (브라우저 기본 날짜칸은 브라우저 언어에 따라 일/월/연 등으로 순서가 바뀜)
+function fillDate(key) {
+  const text = el(key);
+  if (text.value !== state.dateText[key]) text.value = state.dateText[key];
+  el(key + 'Picker').value = state[key];
+}
+
+// '2027-3-2' → '2027-03-02'. 덜 입력했거나 없는 날짜면 ''
+function parseDateText(text) {
+  const found = text.match(/^(\d{4})-(\d{1,2})-(\d{1,2})$/);
+  if (!found) return '';
+  const [y, m, d] = found.slice(1).map(Number);
+  const date = new Date(y, m - 1, d);
+  const exists = date.getFullYear() === y && date.getMonth() === m - 1 && date.getDate() === d;
+  return exists ? `${found[1]}-${found[2].padStart(2, '0')}-${found[3].padStart(2, '0')}` : '';
+}
+
+// 끝까지 입력했는데 달력에 없는 날짜인지 (13월, 2월 30일 등)
+const isWrongDate = key => /^\d{4}-\d{1,2}-\d{2}$/.test(state.dateText[key]) && !state[key];
+
 function renderPanelHints() {
   // 금액
   el('amount').value = state.amountWon == null ? '' : withCommas(state.amountWon);
@@ -338,12 +427,15 @@ function renderPanelHints() {
     : `= ${koreanWon(state.amountWon)}`;
 
   // 공사기간
-  el('startDate').value = state.startDate;
-  el('endDate').value = state.endDate;
+  fillDate('startDate');
+  fillDate('endDate');
   const dur = durationInfo();
   const hint = el('durationHint');
   hint.classList.remove('warn');
-  if (state.startDate && state.endDate && !dur) {
+  if (isWrongDate('startDate') || isWrongDate('endDate')) {
+    hint.textContent = `${isWrongDate('startDate') ? '착공일' : '준공일'}이 없는 날짜입니다. 연·월·일을 확인하세요.`;
+    hint.classList.add('warn');
+  } else if (state.startDate && state.endDate && !dur) {
     hint.textContent = '준공일이 착공일보다 빠릅니다.';
     hint.classList.add('warn');
   } else if (dur) {
@@ -352,6 +444,12 @@ function renderPanelHints() {
     hint.textContent = '기간을 입력하면 1개월 미만 공사 예외 등을 자동 판정합니다.';
   }
 
+  // 연차공사 여부
+  el('contractState').textContent = CONTRACT[state.contract] || '미선택';
+  el('contractHint').textContent = contractHint();
+  // 하도급 여부
+  el('subcontractState').textContent = SUBCONTRACT[state.subcontract] || '미선택';
+  el('subcontractHint').textContent = subcontractHint();
   // 감리 여부
   el('supervisionState').textContent = SUPERVISION[state.supervision] || '미선택';
   el('supervisionHint').textContent = supervisionHint();
@@ -406,8 +504,17 @@ function matchHtml(match) {
 // 서류 목록의 한 줄 HTML
 //   [완료 체크] [배지 + 서류명 + 근거 / (검색 근거) / 설명 / 주체·제출처·기한·주기 / 관련 조문] [법령 링크]
 //   match 가 있으면 검색 결과로 그림 (단계 표시 + 찾은 근거)
+// 한 서류 안에 묶어 제출하는 서류 목록 (includes 가 있을 때만)
+function includesHtml(d) {
+  if (!d.includes) return '';
+  return `
+        <div class="includes">
+          <strong>포함 서류 ${d.includes.length}종</strong>
+          <ol${d.includes.some(i => i.name.length > 25) ? " class='one-col'" : ""}>${d.includes.map(i => `<li>${i.name}${i.note ? ` <small>${i.note}</small>` : ''}</li>`).join('')}</ol>
+        </div>`;
+}
+
 function docCardHtml(d, match) {
-  const review = isReview(d);
   const stageChip = match ? `<span class="pill stage-pill">${menuLabel(menuOf(d))}</span><span class="pill stage-pill">${stageLabel(d.stage)}</span>` : '';
   const key = doneKey(d);
   const period = cyclesOf(d)[0].period;
@@ -421,20 +528,23 @@ function docCardHtml(d, match) {
       </label>
       <div class="doc-body">
         <div class="doc-title">
-          ${stageChip}
-          ${obligationBadge(d)}
-          <span class="pill ${review ? 'review' : ''}">${review ? '조건 확인' : '우선 확인'}</span>
-          ${cycleChips}
-          <h3>${d.name}</h3>
+          <div class="doc-name">
+            ${stageChip}
+            ${obligationBadge(d)}
+            ${cycleChips}
+            <h3>${d.name}</h3>
+          </div>
           <span class="doc-law">근거: ${d.law}</span>
         </div>
         ${matchHtml(match)}
         <p>${d.desc}</p>
+        ${includesHtml(d)}
         <dl class="facts">
           <div><dt>작성·실시 주체</dt><dd>${d.writer}</dd></div>
           <div><dt>제출처</dt><dd>${d.submitTo}</dd></div>
           <div><dt>제출·작성 기한</dt><dd>${d.deadline}</dd></div>
           <div><dt>실시 주기</dt><dd>${d.frequency}</dd></div>
+          ${d.etc ? `<div class="etc"><dt>기타사항</dt><dd>${d.etc}</dd></div>` : ''}
         </dl>
         ${lawDetailHtml(d)}
       </div>
@@ -478,7 +588,7 @@ function lawDetailHtml(d) {
 //   조건 모드: 조건에 맞는 서류 / 검색 모드: 검색 결과 (점수순)
 function currentResults() {
   if (mode === 'search') return Search.run(query);
-  return { results: included().map(doc => ({ doc: withSupervision(doc) })), interpretation: '' };
+  return { results: included().map(doc => ({ doc: withChoices(doc) })), interpretation: '' };
 }
 
 // 화면에 보여줄 서류인지 — 조건 찾기는 고른 메뉴 + 단계, 검색은 단계만
@@ -507,11 +617,9 @@ function render() {
 
   const { results, interpretation } = currentResults();
   const docs = results.map(r => r.doc);
-  const must = docs.filter(d => !isReview(d));
 
   renderTabs(docs);
   el('total').textContent = docs.length;
-  el('must').textContent = must.length;
   el('complete').textContent = docs.filter(d => completed[doneKey(d)]).length;
 
   if (mode === 'search') {
@@ -528,7 +636,8 @@ function render() {
       `공정 ${state.processes.length}개`,
       `현장 조건 ${state.conditions.length}개`,
       SUPERVISION[state.supervision] || '감리 여부 미선택',
-      `우선 확인 ${must.length}건`,
+      SUBCONTRACT[state.subcontract] || '하도급 여부 미선택',
+      CONTRACT[state.contract] || '연차공사 여부 미선택',
     ].join(' · ');
   }
 
@@ -568,6 +677,14 @@ function escapeHtml(s) {
 // 6. 이벤트 연결
 // ============================================================
 
+// 공사 조건을 바꾸면 발주처 관리 메뉴부터 보여줌 (각 항목의 처리보다 먼저 실행되도록 capture 로 받음)
+const showSubmitMenu = () => { state.menu = 'submit'; };
+el('filterPanel').addEventListener('input', showSubmitMenu, true);
+el('filterPanel').addEventListener('change', showSubmitMenu, true);
+el('filterPanel').addEventListener('click', e => {
+  if (e.target.closest('button')) showSubmitMenu();
+}, true);
+
 // 공사 종류 — 바뀐 종류에 없는 공정·조건 선택은 해제
 el('types').addEventListener('click', e => {
   const button = e.target.closest('[data-type]');
@@ -588,8 +705,28 @@ el('amount').addEventListener('input', e => {
 });
 
 // 공사기간
-el('startDate').addEventListener('change', e => { state.startDate = e.target.value; render(); });
-el('endDate').addEventListener('change', e => { state.endDate = e.target.value; render(); });
+for (const key of ['startDate', 'endDate']) {
+  // 직접 입력 — 숫자만 쳐도 '-' 를 넣어 줌
+  el(key).addEventListener('input', e => {
+    let text = e.target.value.replace(/[./\s]/g, '-').replace(/[^\d-]/g, '').replace(/-+/g, '-');
+    if (/^\d{5,}$/.test(text)) text = [text.slice(0, 4), text.slice(4, 6), text.slice(6, 8)].filter(Boolean).join('-');
+    const typing = !(e.inputType || '').startsWith('delete');
+    if (typing && /^(\d{4}|\d{4}-\d{2})$/.test(text)) text += '-';
+    state.dateText[key] = text.slice(0, 10);
+    state[key] = parseDateText(state.dateText[key]);
+    render();
+  });
+  // 입력을 마치면 2027-3-2 → 2027-03-02 로 정리
+  el(key).addEventListener('change', () => {
+    if (state[key]) state.dateText[key] = state[key];
+    render();
+  });
+  // 달력에서 고르기
+  el(key + 'Picker').addEventListener('change', e => {
+    state[key] = state.dateText[key] = e.target.value;
+    render();
+  });
+}
 
 // 주요 공정 / 현장 조건 체크박스
 el('processes').addEventListener('change', () => {
@@ -616,6 +753,26 @@ el('supervision').addEventListener('click', e => {
   if (!button) return;
   const id = button.dataset.supervision;
   state.supervision = state.supervision === id ? null : id;
+  renderPanel();
+  render();
+});
+
+// 하도급 여부 — 같은 버튼을 다시 누르면 선택 해제
+el('subcontract').addEventListener('click', e => {
+  const button = e.target.closest('[data-subcontract]');
+  if (!button) return;
+  const id = button.dataset.subcontract;
+  state.subcontract = state.subcontract === id ? null : id;
+  renderPanel();
+  render();
+});
+
+// 연차공사 여부 — 같은 버튼을 다시 누르면 선택 해제
+el('contract').addEventListener('click', e => {
+  const button = e.target.closest('[data-contract]');
+  if (!button) return;
+  const id = button.dataset.contract;
+  state.contract = state.contract === id ? null : id;
   renderPanel();
   render();
 });
@@ -701,7 +858,7 @@ el('clearSearch').addEventListener('click', () => {
 
 // CSV 내보내기 — 현재 화면(조건 결과 또는 검색 결과)의 현재 탭 서류만
 el('csv').addEventListener('click', () => {
-  const rows = [['메뉴', '단계', '서류명', '의무 구분', '확인 구분', '작성·실시 주체', '제출처', '제출·작성 기한', '실시 주기', '근거', '법령URL', '완료']];
+  const rows = [['메뉴', '단계', '서류명', '포함 서류', '의무 구분', '작성·실시 주체', '제출처', '제출·작성 기한', '실시 주기', '기타사항', '근거', '법령URL', '완료']];
 
   const docs = currentResults().results.map(r => r.doc).filter(isShown);
   for (const d of docs) {
@@ -709,12 +866,13 @@ el('csv').addEventListener('click', () => {
       menuLabel(menuOf(d)),
       stageLabel(d.stage),
       d.name,
+      (d.includes || []).map(i => i.name).join(' / '),
       (OBLIGATIONS[d.obligation] || {}).label || '',
-      isReview(d) ? '조건 확인' : '우선 확인',
       d.writer,
       d.submitTo,
       d.deadline,
       d.frequency,
+      d.etc || '',
       d.law,
       d.url || '',
       completed[doneKey(d)] ? '완료' : '미완료',
